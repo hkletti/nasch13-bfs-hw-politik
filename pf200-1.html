@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POLITIK · PF2 · Sprint-Blatt Einheit 2 · Sprint Einheit 2: Jugendarbeitsschutz · NaSch13</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body data-sheet="pf200-1" data-lang="de">
+<div class="wrap">
+<header class="top">
+  <img src="assets/logo-schule.png" alt="BBS II Wolfsburg Berufsbildende Schulen">
+  <div class="mid"><span class="code">PF2 · Sprint-Blatt Einheit 2</span><div class="subj">POLITIK</div><div class="muted" style="font-size:.8rem;margin-top:.25rem">BFS-HW · Berufsfachschule Hauswirtschaft (1-jährig)</div></div>
+  <img class="nasch" src="assets/logo-nasch13.png" alt="Nachhaltige Schülerfirma 13 der BBS II Wolfsburg">
+</header>
+<div class="hero">
+  <div class="meta"><span class="tag">POLITIK · Einheit 2 · Jugendarbeitsschutz</span><span class="tag green">Sprint-Blatt Einheit 2</span></div>
+  <h1>Sprint Einheit 2: Jugendarbeitsschutz</h1>
+  <div class="print-only">Name: ______________________________ Klasse: ________ Datum: __________</div>
+</div>
+
+
+<div class="card mission">
+  <div class="kicker">Neuer Sprint <button class="speak no-print" type="button">🔊 Vorlesen</button></div>
+  <p>Eine neue Einheit beginnt. Du planst sie <b>allein</b> wie eine Gründerin oder ein Gründer: Ziel festlegen, Aufgaben schätzen, jede Woche den Burndown eintragen, am Ende zurückschauen.</p>
+</div>
+
+<div class="card goal">
+  <div class="kicker">Ziel der Einheit</div>
+  <p>Du kennst die Regeln des Jugendarbeitsschutzgesetzes und kannst prüfen, ob ein Arbeitsplan erlaubt ist.</p>
+</div>
+
+<div class="card">
+  <h2><span class="n">1</span> Mein Sprint-Ziel</h2>
+  <p><span class="verb">Schreib</span> in einem Satz, was du am Ende dieser Einheit können oder wissen willst.</p>
+  <textarea data-k="ziel" placeholder="Am Ende weiß ich, …"></textarea>
+  <label class="f">Das interessiert mich am meisten:</label>
+  <input type="text" data-k="freu">
+</div>
+
+<div class="card sprint">
+  <h2><span class="n">2</span> Mein Backlog schätzen</h2>
+  <p><span class="verb">Schätze</span> jede Aufgabe mit Punkten: 1 = schnell erledigt, 13 = sehr viel Arbeit. Die Summe ist dein Startwert.</p>
+  <div class="tw"><table class="t">
+    <tr><th>Aufgabe</th><th>Punkte</th></tr>
+    <tr><td><b>PF2-01</b> Arbeitszeit und Pausen</td><td><select data-k="p1" class="pp"><option></option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
+    <tr><td><b>PF2-02</b> Urlaub, Berufsschule, Verbote</td><td><select data-k="p2" class="pp"><option></option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
+    <tr><td><b>PF2-03</b> Arbeitsschutz in der Küche</td><td><select data-k="p3" class="pp"><option></option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
+    <tr><td><b>LC</b> Lerncheck Einheit 2</td><td><select data-k="p4" class="pp"><option></option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
+    <tr><th>Summe</th><th><span id="psum">0</span> Punkte</th></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <h2><span class="n">3</span> Burndown jede Woche</h2>
+  <p><span class="verb">Trag</span> bei „Start“ deine Summe ein. <span class="verb">Trag</span> jede Woche ein, wie viele Punkte noch offen sind. Liegt deine Linie über der gestrichelten Linie, hol dir rechtzeitig Hilfe.</p>
+  <div class="bd-grid" data-burndown>
+    <div><label>Start</label><input type="number" inputmode="numeric" data-k="bd0" data-bd="0"></div>
+    <div><label>Wo 1</label><input type="number" inputmode="numeric" data-k="bd1" data-bd="1"></div>
+    <div><label>Wo 2</label><input type="number" inputmode="numeric" data-k="bd2" data-bd="2"></div>
+    <div><label>Wo 3</label><input type="number" inputmode="numeric" data-k="bd3" data-bd="3"></div>
+    <div><label>Wo 4</label><input type="number" inputmode="numeric" data-k="bd4" data-bd="4"></div>
+  </div>
+  <div id="bd-chart"></div>
+</div>
+
+<div class="card">
+  <h2><span class="n">4</span> Meine Tagesnotiz (jede Woche, 1 Minute)</h2>
+  <label class="f">Das habe ich geschafft:</label>
+  <textarea data-k="su1"></textarea>
+  <label class="f">Das mache ich als Nächstes:</label>
+  <textarea data-k="su2"></textarea>
+  <label class="f">Das hält mich auf. Wer kann helfen?</label>
+  <textarea data-k="su3"></textarea>
+</div>
+
+<div class="card proof">
+  <h2><span class="n">5</span> Mein Rückblick am Ende</h2>
+  <label class="f">👍 Das lief gut:</label>
+  <textarea data-k="r1"></textarea>
+  <label class="f">🔧 Das mache ich nächstes Mal anders:</label>
+  <textarea data-k="r2"></textarea>
+  <label class="f">⭐ Habe ich mein Ziel erreicht?</label>
+  <select data-k="r3"><option></option><option>ja</option><option>teilweise</option><option>noch nicht</option></select>
+  <label class="f">Bestätigt von (Kürzel der Lehrkraft)</label>
+  <input type="text" data-k="kz" placeholder="Kürzel">
+</div>
+
+<div class="card eco">
+  <div class="kicker">Nachhaltig gedacht</div>
+  <p>Wer seine Arbeit plant, spart Zeit und Nerven und kann besser mitreden (SDG 4).</p>
+</div>
+<div class="btns no-print">
+  <button class="btn" type="button" data-print>🖨️ Drucken / als PDF speichern</button>
+  <button class="btn ghost" type="button" data-reset>Neu anfangen</button>
+</div>
+<p class="muted no-print" style="font-size:.85rem">Deine Eingaben bleiben nur auf diesem Gerät gespeichert. Zum Abgeben: „als PDF speichern“ und die PDF bei IServ hochladen.</p>
+<div class="modal" id="reset-modal"><div class="box"><p><b>Alles löschen und neu anfangen?</b></p><p class="muted">Deine Eingaben auf diesem Blatt gehen verloren.</p>
+<div class="btns"><button class="btn ghost" data-no type="button">Abbrechen</button><button class="btn" data-yes type="button">Ja, löschen</button></div></div></div>
+<footer class="foot">
+  <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" class="segno"><path transform="scale(4)" class="qrline" stroke="#121417" d="M1 1.5h7m1 0h1m4 0h2m2 0h2m7 0h7m-33 1h1m5 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h1m1 0h4m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m7 0h1m1 0h3m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h3m1 0h4m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h2m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h3m1 0h1m1 0h2m1 0h1m1 0h1m-21 1h1m2 0h6m3 0h1m1 0h1m2 0h4m2 0h1m1 0h1m2 0h1m1 0h3m-33 1h1m1 0h3m3 0h1m1 0h1m1 0h4m2 0h2m2 0h2m4 0h3m-31 1h1m1 0h1m1 0h1m1 0h1m2 0h2m2 0h1m1 0h4m1 0h4m4 0h3m1 0h1m-28 1h1m1 0h1m1 0h2m2 0h1m2 0h3m3 0h2m3 0h1m2 0h3m-33 1h2m2 0h1m1 0h1m3 0h1m1 0h2m1 0h1m2 0h1m4 0h2m1 0h2m3 0h2m-30 1h2m3 0h2m1 0h1m1 0h2m2 0h2m1 0h2m1 0h1m3 0h1m1 0h1m-30 1h2m2 0h1m1 0h4m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m3 0h1m1 0h3m-29 1h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h1m1 0h2m3 0h1m1 0h1m1 0h1m1 0h2m1 0h1m-33 1h1m5 0h1m1 0h2m1 0h5m4 0h1m3 0h6m-26 1h2m6 0h2m1 0h1m2 0h5m3 0h1m1 0h1m1 0h3m-32 1h2m1 0h1m1 0h3m1 0h1m3 0h4m1 0h6m1 0h2m1 0h4m-33 1h1m1 0h4m1 0h1m4 0h5m2 0h1m2 0h1m5 0h3m1 0h1m-33 1h1m4 0h7m1 0h1m2 0h4m3 0h3m1 0h1m1 0h1m1 0h1m-32 1h1m2 0h2m2 0h1m3 0h1m1 0h1m3 0h1m1 0h1m1 0h3m4 0h1m1 0h1m-31 1h1m1 0h2m1 0h2m5 0h1m1 0h1m2 0h2m1 0h1m1 0h3m3 0h2m1 0h2m-33 1h1m2 0h2m2 0h1m1 0h3m1 0h1m1 0h1m1 0h1m4 0h3m3 0h1m1 0h1m-31 1h3m1 0h1m1 0h2m2 0h2m2 0h1m1 0h1m2 0h1m3 0h7m1 0h1m-24 1h6m1 0h2m1 0h1m2 0h1m2 0h1m3 0h1m1 0h1m-31 1h7m1 0h1m1 0h1m4 0h1m2 0h3m1 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h2m3 0h1m4 0h1m2 0h2m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m2 0h3m3 0h6m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h3m-33 1h1m1 0h3m1 0h1m2 0h4m1 0h3m2 0h1m3 0h1m1 0h1m1 0h3m1 0h2m-33 1h1m5 0h1m2 0h1m2 0h3m7 0h2m3 0h6m-33 1h7m1 0h3m4 0h4m4 0h2m2 0h3"/></svg>
+</div>
+  <div>
+    <div class="kicker">Am Handy öffnen</div>
+    <a class="link" href="https://hkletti.github.io/nasch13-bfs-hw-politik/pf200-1">hkletti.github.io/nasch13-bfs-hw-politik/pf200-1</a>
+    <div class="src">Wirtschaftskunde, S. 33–39 · Scrum nach Startblatt · Eigene Aufgaben mit Seitenverweisen auf „Wirtschaftskunde (Helmut Nuding, Ernst Klett Verlag, 2025)“; keine Inhalte aus dem Buch übernommen · Politik nach den Rahmenrichtlinien Politik für berufsbildende Schulen in Niedersachsen · Scrum nach „Scrum im Unterricht“ (Hopp Foundation) · Nachhaltige Schülerfirma 13 der BBS II Wolfsburg · BBS II Wolfsburg Berufsbildende Schulen</div>
+    <div style="margin-top:.35rem"><span class="sdg">SDG 4 Hochwertige Bildung</span></div>
+  </div>
+</footer>
+</div>
+<script src="assets/blatt.js"></script><script src="assets/check.js"></script><script src="assets/burndown.js"></script>
+</body></html>
