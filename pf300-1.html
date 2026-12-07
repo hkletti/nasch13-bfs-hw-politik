@@ -30,6 +30,7 @@
 <div class="card">
   <h2><span class="n">1</span> Mein Sprint-Ziel</h2>
   <p><span class="verb">Schreib</span> in einem Satz, was du am Ende dieser Einheit können oder wissen willst.</p>
+  <div class="how no-print"><b>So geht's:</b><span>✏️ Schreiben</span></div>
   <textarea data-k="ziel" placeholder="Am Ende weiß ich, …"></textarea>
   <label class="f">Das interessiert mich am meisten:</label>
   <input type="text" data-k="freu">
@@ -38,12 +39,13 @@
 <div class="card sprint">
   <h2><span class="n">2</span> Mein Backlog schätzen</h2>
   <p><span class="verb">Schätze</span> jede Aufgabe mit Punkten: 1 = schnell erledigt, 13 = sehr viel Arbeit. Die Summe ist dein Startwert.</p>
+  <div class="how no-print"><b>So geht's:</b><span>👆 Auswählen</span></div>
   <div class="tw"><table class="t">
     <tr><th>Aufgabe</th><th>Punkte</th></tr>
-    <tr><td><b>PF3-01</b> Arbeitsvertrag</td><td><select data-k="p1" class="pp"><option></option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
-    <tr><td><b>PF3-02</b> Tarifvertrag und Streik</td><td><select data-k="p2" class="pp"><option></option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
-    <tr><td><b>PF3-03</b> Betriebsrat und JAV</td><td><select data-k="p3" class="pp"><option></option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
-    <tr><td><b>LC</b> Lerncheck Einheit 3</td><td><select data-k="p4" class="pp"><option></option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
+    <tr><td><b>PF3-01</b> Arbeitsvertrag</td><td><select data-k="p1" class="pp"><option value="">wählen …</option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
+    <tr><td><b>PF3-02</b> Tarifvertrag und Streik</td><td><select data-k="p2" class="pp"><option value="">wählen …</option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
+    <tr><td><b>PF3-03</b> Betriebsrat und JAV</td><td><select data-k="p3" class="pp"><option value="">wählen …</option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
+    <tr><td><b>LC</b> Lerncheck Einheit 3</td><td><select data-k="p4" class="pp"><option value="">wählen …</option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>13</option></select></td></tr>
     <tr><th>Summe</th><th><span id="psum">0</span> Punkte</th></tr>
   </table></div>
 </div>
@@ -51,6 +53,7 @@
 <div class="card">
   <h2><span class="n">3</span> Burndown jede Woche</h2>
   <p><span class="verb">Trag</span> bei „Start“ deine Summe ein. <span class="verb">Trag</span> jede Woche ein, wie viele Punkte noch offen sind. Liegt deine Linie über der gestrichelten Linie, hol dir rechtzeitig Hilfe.</p>
+  <div class="how no-print"><b>So geht's:</b><span>🔢 Zahl eintragen</span></div>
   <div class="bd-grid" data-burndown>
     <div><label>Start</label><input type="number" inputmode="numeric" data-k="bd0" data-bd="0"></div>
     <div><label>Wo 1</label><input type="number" inputmode="numeric" data-k="bd1" data-bd="1"></div>
@@ -63,6 +66,7 @@
 
 <div class="card">
   <h2><span class="n">4</span> Meine Tagesnotiz (jede Woche, 1 Minute)</h2>
+  <div class="how no-print"><b>So geht's:</b><span>✏️ Schreiben</span></div>
   <label class="f">Das habe ich geschafft:</label>
   <textarea data-k="su1"></textarea>
   <label class="f">Das mache ich als Nächstes:</label>
@@ -73,12 +77,13 @@
 
 <div class="card proof">
   <h2><span class="n">5</span> Mein Rückblick am Ende</h2>
+  <div class="how no-print"><b>So geht's:</b><span>✏️ Schreiben</span><span>👆 Auswählen</span><span>🙋 Zeigen und Kürzel holen</span></div>
   <label class="f">👍 Das lief gut:</label>
   <textarea data-k="r1"></textarea>
   <label class="f">🔧 Das mache ich nächstes Mal anders:</label>
   <textarea data-k="r2"></textarea>
   <label class="f">⭐ Habe ich mein Ziel erreicht?</label>
-  <select data-k="r3"><option></option><option>ja</option><option>teilweise</option><option>noch nicht</option></select>
+  <select data-k="r3"><option value="">wählen …</option><option>ja</option><option>teilweise</option><option>noch nicht</option></select>
   <label class="f">Bestätigt von (Kürzel der Lehrkraft)</label>
   <input type="text" data-k="kz" placeholder="Kürzel">
 </div>
