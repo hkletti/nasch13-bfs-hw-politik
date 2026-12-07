@@ -105,7 +105,7 @@
     const paper = C.buildPaper(T, st.seed);
     if (!st.correct) { st.correct = correctList(paper, paper.map((_, i) => (st.answers[i] == null ? null : st.answers[i]))); save(); }
     const ok = st.correct.filter(Boolean).length, n = st.correct.length;
-    const pct = Math.round(100 * ok / n), g = C.gradeOf(pct, T.noteKey);
+    const pct = Math.floor(100 * ok / n + 1e-9), g = C.gradeOf(pct, T.noteKey);
     const wrongTks = paper.map((p, i) => (st.correct[i] ? null : T.questions[p.qi].tk));
     const why = C.talkDraw(T, { seed: st.seed, leaves: Math.min(15, st.leaves), minutes: st.minutes });
     const tp = why ? C.talkPick(T, st.seed, wrongTks) : null;
