@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Notenbuch Englisch & Politik · NaSch13</title>
+<meta name="claude:search" content="Notenbuch für Lehrkräfte der Nachhaltigen Schülerfirma 13: IServ-Abgaben der Lernchecks einfügen, alle Fächer und Klassen werden automatisch zugeordnet. Zeigt Notenlisten je Fach und Klasse, offene Kurzvorträge und Export als Tabelle. Kachel-Design mit Fachfarben, für Handy, Tablet und PC.">
+<meta name="theme-color" content="#3b2a91">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notenbuch">
+<link rel="apple-touch-icon" href="assets/logo-nasch13.png">
+<style>
+/* VOICE: ruhig, klar, wie ein gutes Lehrer-Tool. IDEA: ein Notenbuch mit Fach-Registern.
+   PICTURE: Fach-Kacheln mit Fachfarbe + Zahlen. COLOUR: NaSch13-Violett/Grün, Fachfarben grün/blau/orange.
+   TYPE: System-Rundschrift wie die Blätter. LAYOUT: eine Spalte am Handy, Kacheln im Raster ab Tablet. */
+:root{color-scheme:light;--ink:#0f1222;--muted:#5b6270;--line:#e6e8f0;--bg:#f5f6fb;--card:#fff;
+  --brand:#00b37e;--brand2:#6d4aff;--deep:#1b1540;--ern:#13996b;--eng:#3563c9;--pol:#c2570c;
+  --g1:#0f7b53;--g2:#3a8a2e;--g3:#7a7a12;--g4:#a8620a;--g5:#b8401f;--g6:#a3182c;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 500px at 100% -10%,#e9e4ff 0,transparent 60%),radial-gradient(900px 400px at -10% 0,#dcfbef 0,transparent 55%),var(--bg);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:14px clamp(12px,3vw,28px) 48px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:var(--r);padding:10px 16px;box-shadow:0 6px 24px rgba(15,18,34,.08)}
+.top img{height:44px;width:auto}.top .nasch{height:54px;margin-left:auto}
+.top .t{min-width:0}.top b{font-size:1.25rem;display:block;line-height:1.1}.top small{color:var(--muted)}
+.hero{margin:16px 0;border-radius:var(--r);padding:clamp(18px,3vw,28px);color:#fff;background:linear-gradient(135deg,#1b1540 0,#3b2a91 55%,#00a875 140%);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.hero h1{margin:0 0 .3rem;font-size:clamp(1.5rem,3.5vw,2.2rem);line-height:1.1}
+.hero p{margin:.2rem 0;color:#e7e3ff}
+.hero .kick{font-size:.8rem;font-weight:700;color:#9ae6c6}
+.paste textarea{width:100%;min-height:118px;border:0;border-radius:14px;padding:12px;font-size:16px;background:rgba(255,255,255,.96);color:var(--ink);resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:.4rem;border:0;border-radius:99px;padding:.65rem 1.1rem;min-height:44px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;text-decoration:none}
+.btn.go{background:linear-gradient(90deg,var(--brand2),var(--brand))}
+.btn.soft{background:#efeaff;color:#4b2fd1}.btn.white{background:#fff;color:var(--deep)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.sm{min-height:36px;padding:.35rem .8rem;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{min-height:1.4em;font-weight:600;color:#b9f5df;margin-top:.4rem}
+.steps{margin:.6rem 0 0;padding-left:1.2rem;color:#e7e3ff}.steps li{margin:.15rem 0}
+h2{font-size:1.15rem;margin:26px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:0 4px 18px rgba(15,18,34,.07);border-top:6px solid var(--c);cursor:pointer;text-align:left;border-left:0;border-right:0;border-bottom:0;width:100%}
+.tile:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(15,18,34,.1)}
+.tile .f{font-weight:800;color:var(--c);font-size:1.05rem}.tile .bg{display:inline-block;font-size:.78rem;font-weight:700;background:var(--soft);color:var(--c);border-radius:99px;padding:.1rem .55rem;margin-left:.3rem}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.nums div{background:#f6f7fb;border-radius:12px;padding:6px 8px}.nums b{display:block;font-size:1.25rem;line-height:1.2}.nums span{font-size:.78rem;color:var(--muted)}
+.nums .warn{background:#fff4e5}.nums .warn b{color:#a8620a}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 4px 18px rgba(15,18,34,.07);margin:12px 0}
+.talk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.talk:first-of-type{border-top:0}.talk .who b{display:block}.talk small{color:var(--muted)}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--c);margin-right:.35rem;vertical-align:baseline}
+.empty{color:var(--muted);padding:8px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:99px;padding:.35rem .8rem;min-height:36px;font-weight:700;background:#eceef6;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c,var(--ink));color:#fff}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.78rem;color:var(--muted);font-weight:700;position:sticky;top:0;background:#fff}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:9.5rem}
+.scroll{overflow-x:auto}
+.g{display:inline-grid;place-items:center;min-width:2.1rem;height:2.1rem;border-radius:10px;font-weight:800;color:#fff;position:relative}
+.g1{background:var(--g1)}.g2{background:var(--g2)}.g3{background:var(--g3)}.g4{background:var(--g4)}.g5{background:var(--g5)}.g6,.gx{background:var(--g6)}
+.g.v::after{content:"V";position:absolute;top:-6px;right:-6px;background:#ffb020;color:#3d2500;border-radius:99px;font-size:.62rem;line-height:1;padding:3px 4px;border:2px solid #fff}
+.g.f::before{content:"!";position:absolute;bottom:-6px;right:-6px;background:#fff;color:#a3182c;border-radius:99px;font-size:.7rem;line-height:1;padding:2px 5px;box-shadow:0 0 0 2px #a3182c}
+.none{color:#b8bcc8}
+.avg{font-weight:800;font-size:1.05rem}
+.person{display:none}
+.howto{background:#f3f6ff;border:1px solid #d9e1fb;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:.92rem;line-height:1.45}.howto .muted{display:block;margin-top:4px;color:var(--muted)}
+.pk{border:0;background:#eef0f7;border-radius:10px;min-width:2.6rem;height:2.1rem;font-weight:800;cursor:pointer;position:relative}.pk small{font-weight:600;color:var(--muted)}.pk.v{box-shadow:inset 0 0 0 2px #ffb020}
+.cnt{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.legend{font-size:.85rem;color:var(--muted);margin-top:8px}
+.foot{margin-top:30px;color:var(--muted);font-size:.9rem}
+.modal{position:fixed;inset:0;background:rgba(15,18,34,.45);display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}.modal .box{background:#fff;border-radius:var(--r);padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.res{display:flex;gap:8px;padding:4px 0}.res .ok{color:var(--g1);font-weight:800}.res .no{color:var(--g6);font-weight:800}
+select.kl{border:1px solid var(--line);border-radius:10px;padding:.3rem .4rem;min-height:36px;background:#fff}
+.back{margin-top:16px}
+@media(max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .top img{height:36px}.top .nasch{height:44px}
+  table.list{display:none}.person{display:block}
+  .person{background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:0 3px 12px rgba(15,18,34,.07)}
+  .person .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .person .lcs{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:10px}
+  .person .lc{display:grid;justify-items:center;font-size:.7rem;color:var(--muted);gap:2px}
+}
+@media print{body{background:#fff}.hero,.tiles,.no-print,.foot,#talks,h2.no-print{display:none!important}table.list{display:table!important}.person{display:none!important}.card{box-shadow:none}}
+@media(prefers-reduced-motion:no-preference){.tile{transition:transform .15s,box-shadow .15s}}
+</style></head><body>
+<div class="wrap">
+<header class="top">
+  <img src="assets/logo-schule.png" alt="BBS II Wolfsburg Berufsbildende Schulen">
+  <div class="t"><b>Notenbuch Englisch & Politik</b><small>Lernchecks Englisch und Politik · Nachhaltige Schülerfirma 13</small></div>
+  <img class="nasch" src="assets/logo-nasch13.png" alt="Nachhaltige Schülerfirma 13 der BBS II Wolfsburg">
+</header>
+
+<section id="home">
+  <div class="hero">
+    <div>
+      <div class="kick">Für Lehrkräfte · bleibt nur auf diesem Gerät</div>
+      <h1>Alle Lerncheck-Noten auf einen Blick</h1>
+      <p>Abgaben aus IServ einfügen, fertig. Namen, Fach, Klasse, Note und Kurzvortrag ordnet das Notenbuch selbst zu. Du tippst keine Namen ein.</p>
+      <ol class="steps"><li>In IServ eine Lerncheck-Aufgabe öffnen, alles markieren (Strg+A) und kopieren.</li><li>Hier einfügen und auf „Einlesen“ tippen.</li><li>Fach antippen: Notenliste ansehen oder als Tabelle speichern.</li></ol>
+    </div>
+    <div class="paste">
+      <label for="inp" class="kick">IServ-Abgaben hier einfügen</label>
+      <textarea id="inp" placeholder="Mia Muster · SIC-8W5K-WG8B-…&#10;Text davor und dahinter stört nicht. Mehrere Aufgaben auf einmal gehen auch."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn white" id="read" type="button">Einlesen</button><button class="btn ghost sm" id="clip" type="button">Aus Zwischenablage</button></div>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+  <div class="bar"><h2 style="margin:0">Fächer</h2><button class="btn soft sm no-print" id="csvall" type="button">Alle Noten als CSV</button></div>
+  <div class="tiles" id="tiles"></div>
+  <h2 id="talks-h">Offene Kurzvorträge</h2>
+  <div class="card" id="talks"></div>
+</section>
+
+<section id="fach" hidden>
+  <button class="btn soft sm back no-print" id="back" type="button">← Alle Fächer</button>
+  <div class="bar"><h2 id="f-title" style="margin:0"></h2>
+    <div class="row no-print"><button class="btn sm" id="csv" type="button">Als Tabelle speichern</button><button class="btn soft sm" id="copy" type="button">Kopieren</button><button class="btn soft sm" id="csvlong" type="button">CSV je Lerncheck</button><button class="btn soft sm" id="print" type="button">Drucken / PDF</button><button class="btn soft sm" id="roster" type="button">Namensliste einfügen</button></div></div>
+  <div class="chips no-print" id="kl-chips"></div>
+  <div class="howto no-print"><b>So kommt es in dein Notenprogramm:</b> Unter „Schriftlich (Klausuren)“ eine Klausur <b>„Lernchecks“</b> mit <b>max. Punktzahl 100</b> anlegen. Bei jeder Person die Zahl aus <b>Ø %</b> als Punkte eintragen. Die Reihenfolge (Nachname, Vorname) ist wie im Notenprogramm. <span class="muted">Lieber jeden Lerncheck einzeln? Oben auf „Punkte“ umschalten und je Lerncheck eine Klausur mit der Fragenzahl als max. Punktzahl anlegen.</span></div>
+  <div class="chips no-print" id="view-sw" style="margin-top:8px"><span style="align-self:center;font-weight:700;margin-right:4px">Zeigen:</span><button class="chip" data-view="note" type="button">Noten</button><button class="chip" data-view="pkt" type="button">Punkte</button></div>
+  <div class="card">
+    <div class="scroll"><table class="list" id="tab"></table></div>
+    <div id="cards"></div>
+    <p class="legend">Spalten: nur Lernchecks, die schon abgegeben wurden. Note je Lerncheck: der letzte Versuch zählt. <b>V</b> = Kurzvortrag offen (Note vorläufig). <b>!</b> = auffällig (Seite verlassen, sehr schnell oder Name passt nicht). „x“ = ungültig (Kurzvortrag nicht bestätigt), zählt als 0 %. Antippen zeigt Details. Ø % = Durchschnitt der Prozentwerte aller abgegebenen Lernchecks, abgeschnitten (nicht aufgerundet), ungültig = 0 %. Note nach IHK-Schlüssel wie im Notenprogramm. „Abgaben“ zeigt, wie viele Lernchecks fehlen: Fehlende sind nicht mitgerechnet.</p>
+  </div>
+</section>
+
+<div class="foot no-print">
+  <div class="row"><button class="btn soft sm" id="backup" type="button">Sicherung speichern</button><label class="btn soft sm">Sicherung laden<input type="file" id="restore" accept=".json" hidden></label><button class="btn ghost sm" id="wipe" type="button">Alles löschen</button></div>
+  <p>Alle Namen und Codes bleiben nur in diesem Browser. Nichts wird gesendet. Speichere ab und zu eine Sicherung. Die Seite enthält keine Lösungen.</p>
+</div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+
+<script src="assets/core.js"></script>
+<script>
+{
+const FAECHER = [{"repo": "nasch13-bfs-hw-englisch", "fach": "Englisch", "bg": "BFS-HW", "klassen": ["BF26HW-1"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["EJOB", "EWRK", "EBIZ", "ECOM", "ETRV", "EPRB", "EKIT"]}, {"repo": "nasch13-be-englisch", "fach": "Englisch", "bg": "BE", "klassen": ["BE26-2"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["BFRI", "BMOV", "BTRV", "BPLC", "BAPP", "BJOB"]}, {"repo": "nasch13-bes-englisch", "fach": "Englisch", "bg": "BES", "klassen": ["BES26-2"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["KFRI", "KMOV", "KTRV", "KPLC", "KAPP", "KJOB"]}, {"repo": "nasch13-bfs-hw-politik", "fach": "Politik", "bg": "BFS-HW", "klassen": ["BF26HW-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["PAUS", "PSCH", "PARB", "PLOH", "PSOZ", "PKAU", "PGRU"]}, {"repo": "nasch13-be-politik", "fach": "Politik", "bg": "BE", "klassen": ["BE26-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["QWEG", "QRCH", "QGLD", "QVTR", "QVRS", "QMIT"]}, {"repo": "nasch13-bes-politik", "fach": "Politik", "bg": "BES", "klassen": ["BES26-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["SZIE", "SGLD", "SRCH", "SKAU", "SKLA"]}];
+const TESTBASE = "/";
+const C = window.NaschCore, $ = (s) => document.querySelector(s), LS = "nasch13:notenbuch";
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GR = ['', 'sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenügend'];
+let S = { codes: {}, people: {}, talk: {} };
+try { const x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x) S = Object.assign(S, x); } catch (e) {}
+const store = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };
+const TESTS = {}, FACH_OF = {};
+let cur = null, klFilter = '';
+
+/* Testdateien laden (jede setzt window.NASCH_TEST) */
+function loadTests() {
+  const jobs = [];
+  FAECHER.forEach((f) => f.tests.forEach((p) => { FACH_OF[p] = f; jobs.push([f, p]); }));
+  if (window.__TESTS__) { jobs.forEach(([f, p]) => { if (window.__TESTS__[p]) TESTS[p] = window.__TESTS__[p]; }); return Promise.resolve(); }
+  return jobs.reduce((pr, [f, p]) => pr.then(() => new Promise((ok) => {
+    const s = document.createElement('script'); s.src = TESTBASE + f.repo + '/assets/tests/' + p + '.js';
+    s.onload = () => { if (window.NASCH_TEST) TESTS[p] = window.NASCH_TEST; window.NASCH_TEST = null; ok(); };
+    s.onerror = () => ok(); document.head.appendChild(s);
+  })), Promise.resolve());
+}
+
+/* Codes in beliebigem Text finden; Name = Text davor in derselben Zeile, sonst Zeile darüber */
+function findCodes(text) {
+  const out = [], lines = String(text || '').replace(/[­​-‍⁠﻿]/g, '').split(/\r?\n/);
+  const re = /(?:^|[^A-Za-z0-9])((?:V-)?[A-Z]{3,4}-[0-9A-Z]{2,5}(?:-[0-9A-Z]{1,5}){2,})/g;
+  lines.forEach((ln, i) => {
+    let m; re.lastIndex = 0;
+    while ((m = re.exec(ln))) {
+      const code = m[1].toUpperCase(), before = ln.slice(0, m.index + m[0].indexOf(m[1]));
+      let name = cleanName(before);
+      for (let k = i - 1; !name && k >= Math.max(0, i - 3); k--) name = cleanName(lines[k]);
+      out.push({ code, name });
+    }
+  });
+  return out;
+}
+function cleanName(s) {
+  const t = String(s || '').replace(/[·;:,|\t]+\s*$/, '').replace(/[^A-Za-zÄÖÜäöüßÀ-ž' \-]/g, ' ').replace(/\s+/g, ' ').trim();
+  const w = t.split(' ').filter((x) => x.length > 1);
+  return w.length >= 2 && w.length <= 5 && t.length <= 50 ? w.join(' ') : '';
+}
+
+function readIn(text) {
+  const found = findCodes(text); let neu = 0, alt = 0, bad = 0, other = 0;
+  found.forEach(({ code, name }) => {
+    const pre = code.replace(/^V-/, '').split('-')[0];
+    if (!TESTS[pre]) { other++; return; }
+    try { if (code.startsWith('V-')) C.readTalk(code); else C.readResult(TESTS, code); } catch (e) { bad++; return; }
+    if (S.codes[code]) { alt++; if (name && !S.codes[code].name) S.codes[code].name = name; return; }
+    S.codes[code] = { name, added: Date.now() }; neu++;
+  });
+  store(); render();
+  if (!found.length) return 'Keine Codes gefunden. Hast du die IServ-Seite ganz kopiert?';
+  return neu + ' neu eingelesen' + (alt ? ', ' + alt + ' waren schon da' : '') + (bad ? ', ' + bad + ' nicht lesbar (Tippfehler?)' : '') + (other ? ', ' + other + ' gehören in das andere Notenbuch' : '') + '.';
+}
+
+/* Alles aus den gespeicherten Codes berechnen */
+function compute() {
+  const res = [], talks = [];
+  Object.entries(S.codes).forEach(([code, info]) => {
+    if (code.startsWith('V-')) { try { talks.push(Object.assign(C.readTalk(code), { code })); } catch (e) {} return; }
+    let d; try { d = C.readResult(TESTS, code); } catch (e) { return; }
+    const T = d.test, ok = d.paper.map((p, i) => C.isCorrect(T, p, d.answers[i]));
+    const pts = ok.filter(Boolean).length, pct = 100 * pts / ok.length;
+    let name = info.name || '';
+    const known = Object.values(S.people).find((p) => C.nameHash(p.name) === d.nameHash);
+    if (!name && known) name = known.name;
+    const flags = [];
+    if (!name) flags.push('kein Name');
+    else if (C.nameHash(name) !== d.nameHash) flags.push('Name passt nicht zum Code');
+    if (d.leaves) flags.push('Seite ' + d.leaves + '× verlassen');
+    if (d.minutes < 3) flags.push('nur ' + d.minutes + ' Min.');
+    const why = C.talkDraw(T, { seed: d.seed, leaves: d.leaves, minutes: d.minutes });
+    const tp = why ? C.talkPick(T, d.seed, d.paper.map((p, i) => (ok[i] ? null : T.questions[p.qi].tk))) : null;
+    res.push({ code, T, d, ok, pts, pct, g: C.gradeOf(Math.floor(pct + 1e-9), T.noteKey), name: name || '(ohne Namen)', key: C.normName(name) || code, flags, why, tp, fach: FACH_OF[T.prefix] });
+  });
+  res.forEach((r) => {
+    let st = S.talk[r.code] || '';
+    const v = talks.find((t) => t.prefix === r.T.prefix && t.seed === r.d.seed && t.nameHash === r.d.nameHash);
+    if (!st && v && r.tp) { const tot = r.tp[0].k.slice(0, 4).length + r.tp[1].k.slice(0, 4).length; st = v.checked >= Math.ceil(tot / 2) ? 'ja' : 'nein'; }
+    if (!st && r.tp) st = 'offen';
+    r.talk = st; r.final = st === 'nein' ? 'x' : r.g;
+  });
+  return res;
+}
+function personKl(r, all) {
+  const p = S.people[r.key];
+  if (p && p.kl) return p.kl;
+  if (r.fach && r.fach.klassen.length === 1) return r.fach.klassen[0];
+  // Klasse aus einem anderen Fach ableiten, das nur eine dieser Klassen hat (z. B. Englisch BFS-HW = BF26HW-1)
+  const hit = (all || []).find((x) => x.key === r.key && x.fach && x.fach.klassen.length === 1 && r.fach.klassen.indexOf(x.fach.klassen[0]) >= 0);
+  return hit ? hit.fach.klassen[0] : '';
+}
+function rows(fach) {
+  const every = compute(), res = every.filter((r) => !fach || r.fach === fach);
+  const P = {};
+  res.sort((a, b) => a.d.start - b.d.start).forEach((r) => {
+    const p = P[r.key] = P[r.key] || { key: r.key, name: r.name, kl: personKl(r, every), t: {} };
+    p.t[r.T.prefix] = r; // letzter Versuch zählt
+  });
+  if (fach) Object.entries(S.people).forEach(([k, p]) => {
+    if (p.roster && fach.klassen.indexOf(p.kl) >= 0 && !P[k]) P[k] = { key: k, name: p.name, kl: p.kl, t: {} };
+  });
+  Object.values(P).forEach((p) => {
+    const ps = Object.values(p.t).map((r) => (r.final === 'x' ? 0 : r.pct));
+    p.n = ps.length;
+    p.avg = ps.length ? cut(ps.reduce((a, b) => a + b, 0) / ps.length) : null; // Prozent, abgeschnitten wie im Notenprogramm
+    p.grade = p.avg == null ? null : C.gradeOf(p.avg, Object.values(p.t)[0].T.noteKey);
+    p.nv = nv(p.name);
+    if (!S.people[p.key] && p.key.indexOf('-') < 0) S.people[p.key] = { name: p.name, kl: p.kl };
+  });
+  return Object.values(P).sort((a, b) => (a.kl || '~').localeCompare(b.kl || '~') || a.nv.localeCompare(b.nv, 'de'));
+}
+const testsOf = (f) => f.tests.filter((p) => TESTS[p]).map((p) => TESTS[p]);
+const short = (T) => T.id;
+const cut = (x) => Math.floor(x * 10 + 1e-9) / 10;
+const fmt = (x) => (x == null ? '–' : cut(x).toFixed(1).replace('.', ','));
+const pctTxt = (x) => String(cut(x)).replace('.', ',');
+// „Vorname Nachname“ → „Nachname, Vorname“ (wie im Notenprogramm)
+function nv(name) { name = String(name || '').trim(); if (name.indexOf(',') >= 0 || name[0] === '(') return name; const w = name.split(/\s+/); return w.length < 2 ? name : w[w.length - 1] + ', ' + w.slice(0, -1).join(' '); }
+let view = 'note';
+function cell(r) { if (!r || view === 'note') return chip(r); return '<button class="pk' + (r.talk === 'offen' ? ' v' : '') + '" data-code="' + esc(r.code) + '">' + (r.final === 'x' ? '0' : r.pts) + '<small>/' + r.ok.length + '</small></button>'; }
+function chip(r) {
+  if (!r) return '<span class="none">–</span>';
+  const cls = 'g ' + (r.final === 'x' ? 'gx' : 'g' + r.final) + (r.talk === 'offen' ? ' v' : '') + (r.flags.length ? ' f' : '');
+  return '<button class="' + cls + '" data-code="' + esc(r.code) + '" title="' + esc(r.T.title + ': ' + pctTxt(r.pct) + ' %') + '" style="border:0;cursor:pointer">' + (r.final === 'x' ? 'x' : r.final) + '</button>';
+}
+
+function render() {
+  const all = compute();
+  // Kacheln
+  $('#tiles').innerHTML = FAECHER.map((f, i) => {
+    const r = all.filter((x) => x.fach === f), ppl = new Set(r.map((x) => x.key)).size, open = r.filter((x) => x.talk === 'offen').length;
+    return '<button class="tile" data-f="' + i + '" style="--c:' + f.farbe + ';--soft:' + f.soft + '"><span class="f">' + esc(f.fach) + '</span><span class="bg">' + esc(f.bg) + '</span>' +
+      '<div class="muted" style="font-size:.85rem;color:var(--muted)">' + esc(f.klassen.join(' · ')) + '</div>' +
+      '<div class="nums"><div><b>' + ppl + '</b><span>Personen</span></div><div><b>' + r.length + '</b><span>Abgaben</span></div><div class="' + (open ? 'warn' : '') + '"><b>' + open + '</b><span>Vorträge offen</span></div></div></button>';
+  }).join('');
+  // offene Vorträge
+  const open = all.filter((x) => x.talk === 'offen').sort((a, b) => a.d.start - b.d.start);
+  $('#talks').innerHTML = open.length ? open.map((r) =>
+    '<div class="talk" style="--c:' + r.fach.farbe + '"><div class="who"><b><span class="dot"></span>' + esc(r.name) + '</b><small>' + esc(r.fach.fach + ' ' + r.fach.bg + ' · ' + r.T.title.replace('Lerncheck ', '') + ' · ' + r.d.start.toLocaleDateString('de-DE')) + '</small><br><small>Thema: ' + esc(r.tp[0].t) + ' + ' + esc(r.tp[1].t) + ' · ' + esc(r.why) + '</small></div>' +
+    '<div class="row"><button class="btn sm" style="background:var(--g1)" data-t="ja" data-code="' + esc(r.code) + '">✓ bestätigt</button><button class="btn soft sm" data-t="nein" data-code="' + esc(r.code) + '">✗ nicht</button></div></div>').join('')
+    : '<div class="empty">Keine offenen Kurzvorträge. 🎉</div>';
+  if (cur) renderFach();
+  store();
+}
+
+function renderFach() {
+  const f = cur, P = rows(f), ts = testsOf(f).filter((T) => P.some((p) => p.t[T.prefix]));
+  $('#f-title').innerHTML = '<span class="dot" style="--c:' + f.farbe + '"></span>' + esc(f.fach + ' · ' + f.bg);
+  const kls = [...new Set(f.klassen.concat(P.map((p) => p.kl).filter(Boolean)))];
+  $('#kl-chips').innerHTML = ['', ...kls].map((k) => '<button class="chip" style="--c:' + f.farbe + '" aria-pressed="' + (klFilter === k) + '" data-kl="' + esc(k) + '">' + (k ? esc(k) : 'Alle Klassen') + '</button>').join('');
+  const list = P.filter((p) => !klFilter || p.kl === klFilter);
+  const klSel = (p) => f.klassen.length > 1 ? '<select class="kl" data-p="' + esc(p.key) + '" aria-label="Klasse"><option value="">Klasse?</option>' + f.klassen.map((k) => '<option' + (p.kl === k ? ' selected' : '') + '>' + esc(k) + '</option>').join('') + '</select>' : esc(p.kl);
+  const avgCell = (p) => '<td class="avg">' + (p.avg == null ? '–' : fmt(p.avg) + ' %') + '</td><td>' + (p.grade ? '<span class="g g' + p.grade + '">' + p.grade + '</span>' : '–') + '</td>';
+  $('#tab').innerHTML = '<thead><tr><th>Name</th><th>Klasse</th>' + ts.map((T) => '<th title="' + esc(T.title) + '">' + esc(short(T)) + '</th>').join('') + '<th>Abgaben</th><th>Ø %</th><th>Note</th></tr></thead><tbody>' +
+    (list.length ? list.map((p) => '<tr><td><b>' + esc(p.nv) + '</b></td><td>' + klSel(p) + '</td>' + ts.map((T) => '<td>' + cell(p.t[T.prefix]) + '</td>').join('') +
+      '<td class="cnt">' + p.n + ' von ' + ts.length + '</td>' + avgCell(p) + '</tr>').join('')
+      : '<tr><td colspan="' + (ts.length + 5) + '" class="empty">Noch keine Abgaben. Füge oben IServ-Abgaben ein.</td></tr>') + '</tbody>';
+  $('#cards').innerHTML = list.map((p) => '<div class="person"><div class="h"><div><b>' + esc(p.nv) + '</b><br>' + klSel(p) + '</div><div style="text-align:right"><div class="avg">' + (p.avg == null ? '–' : fmt(p.avg) + ' %') + '</div>' + (p.grade ? '<span class="g g' + p.grade + '">' + p.grade + '</span>' : '') + '<div class="cnt">' + p.n + ' von ' + ts.length + '</div></div></div>' +
+    '<div class="lcs">' + ts.map((T) => '<div class="lc">' + cell(p.t[T.prefix]) + '<span>' + esc(short(T)) + '</span></div>').join('') + '</div></div>').join('') || '<div class="person empty">Noch keine Abgaben.</div>';
+  document.querySelectorAll('#view-sw .chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.view === view)));
+}
+
+function details(code) {
+  const r = compute().find((x) => x.code === code); if (!r) return;
+  const tl = { offen: 'offen (Note vorläufig)', ja: 'bestätigt', nein: 'nicht bestätigt → Lerncheck ungültig', '': 'nicht gelost' }[r.talk];
+  $('#mbox').innerHTML = '<h3 style="margin:.2rem 0">' + esc(r.name) + '</h3><p class="muted" style="color:var(--muted)">' + esc(r.T.title) + ' · ' + r.d.start.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + r.d.minutes + ' Min.</p>' +
+    '<p><b>' + r.pts + ' von ' + r.ok.length + '</b> richtig · ' + pctTxt(r.pct) + ' % · Note <b>' + r.g + '</b> (' + GR[r.g] + ')</p>' +
+    '<p>Kurzvortrag: <b>' + tl + '</b>' + (r.tp ? '<br><small>' + esc(r.tp[0].t) + ' + ' + esc(r.tp[1].t) + '</small>' : '') + '</p>' +
+    (r.flags.length ? '<p style="color:var(--g6)"><b>Auffällig:</b> ' + esc(r.flags.join(', ')) + '</p>' : '') +
+    '<div>' + r.d.paper.map((p, i) => '<div class="res"><span class="' + (r.ok[i] ? 'ok' : 'no') + '">' + (r.ok[i] ? '✓' : '✗') + '</span><span>' + esc(C.fillText(r.T.questions[p.qi].q, p.params)) + '</span></div>').join('') + '</div>' +
+    (r.tp ? '<div class="row" style="margin-top:12px"><button class="btn sm" style="background:var(--g1)" data-t="ja" data-code="' + esc(r.code) + '">✓ Vortrag bestätigt</button><button class="btn soft sm" data-t="nein" data-code="' + esc(r.code) + '">✗ nicht bestätigt</button></div>' : '') +
+    '<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-del="' + esc(r.code) + '">Diesen Code entfernen</button><button class="btn sm" id="mclose">Schließen</button></div>';
+  $('#modal').classList.add('on');
+}
+function closeModal() { $('#modal').classList.remove('on'); }
+
+function table() {
+  const P0 = rows(cur), ts = testsOf(cur).filter((T) => P0.some((p) => p.t[T.prefix])), P = P0.filter((p) => !klFilter || p.kl === klFilter);
+  return [['Name', 'Klasse', ...ts.map((T) => short(T) + ' ' + T.title.replace('Lerncheck ', '') + (view === 'pkt' ? ' (Punkte)' : '')), 'Abgaben', 'Ø Prozent', 'Note']]
+    .concat(P.map((p) => [p.nv, p.kl, ...ts.map((T) => { const r = p.t[T.prefix]; if (!r) return ''; if (view === 'pkt') return (r.final === 'x' ? 0 : r.pts) + ' von ' + r.ok.length; return r.final === 'x' ? 'ungültig' : r.final + (r.talk === 'offen' ? ' (vorläufig)' : ''); }), p.n + ' von ' + ts.length, p.avg == null ? '' : fmt(p.avg), p.grade || '']));
+}
+function flash(btn, txt) { const o = btn.textContent; btn.textContent = txt; setTimeout(() => { btn.textContent = o; }, 1600); }
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button,[data-f]'); if (!t) { if (e.target === $('#modal')) closeModal(); return; }
+  if (t.dataset.f != null) { cur = FAECHER[+t.dataset.f]; klFilter = ''; $('#home').hidden = true; $('#fach').hidden = false; renderFach(); scrollTo(0, 0); return; }
+  if (t.dataset.t) { S.talk[t.dataset.code] = t.dataset.t; store(); closeModal(); render(); return; }
+  if (t.dataset.del) { delete S.codes[t.dataset.del]; store(); closeModal(); render(); return; }
+  if (t.dataset.kl != null) { klFilter = t.dataset.kl; renderFach(); return; }
+  if (t.dataset.view) { view = t.dataset.view; renderFach(); return; }
+  if (t.dataset.code) { details(t.dataset.code); return; }
+  if (t.id === 'mclose') closeModal();
+});
+document.addEventListener('change', (e) => {
+  if (e.target.matches('select.kl')) { const k = e.target.dataset.p; S.people[k] = Object.assign(S.people[k] || {}, { kl: e.target.value }); store(); renderFach(); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+$('#back').addEventListener('click', () => { cur = null; $('#fach').hidden = true; $('#home').hidden = false; render(); });
+$('#read').addEventListener('click', () => { $('#msg').textContent = readIn($('#inp').value); $('#inp').value = ''; });
+$('#clip').addEventListener('click', () => {
+  if (!navigator.clipboard || !navigator.clipboard.readText) { $('#msg').textContent = 'Bitte mit Strg+V ins Feld einfügen.'; return; }
+  navigator.clipboard.readText().then((t) => { $('#msg').textContent = readIn(t); }, () => { $('#msg').textContent = 'Kein Zugriff auf die Zwischenablage. Bitte mit Strg+V ins Feld einfügen.'; });
+});
+$('#csv').addEventListener('click', (e) => {
+  const csv = '﻿' + table().map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'noten-' + cur.repo.replace('nasch13-', '') + (klFilter ? '-' + klFilter : '') + '.csv'; a.click(); flash(e.target, 'Gespeichert ✓'); }
+  catch (err) { flash(e.target, 'Bitte „Kopieren“ nutzen'); }
+});
+$('#copy').addEventListener('click', (e) => {
+  const txt = table().map((r) => r.join('\t')).join('\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => flash(e.target, 'Kopiert ✓ (in Excel einfügen)'), () => flash(e.target, 'Ging nicht'));
+});
+function longTable() {
+  const P0 = rows(cur), ts = testsOf(cur), P = P0.filter((p) => !klFilter || p.kl === klFilter), out = [['Name', 'Nachname', 'Vorname', 'Klasse', 'Fach', 'Lerncheck', 'Datum', 'Punkte', 'von', 'Prozent', 'Note', 'Kurzvortrag']];
+  P.forEach((p) => {
+    const nn = p.nv.split(', ')[0], vn = p.nv.split(', ').slice(1).join(', ');
+    const done = ts.filter((T) => p.t[T.prefix]);
+    if (!done.length) out.push([p.nv, nn, vn, p.kl, cur.fach + ' ' + cur.bg, '', '', '', '', '', '', 'keine Abgabe']);
+    done.forEach((T) => { const r = p.t[T.prefix];
+      out.push([p.nv, nn, vn, p.kl, cur.fach + ' ' + cur.bg, T.id + ' ' + T.title.replace('Lerncheck ', ''), r.d.start.toLocaleDateString('de-DE'), r.final === 'x' ? 0 : r.pts, r.ok.length, r.final === 'x' ? '0' : pctTxt(r.pct), r.final === 'x' ? 6 : r.final, { offen: 'offen', ja: 'bestätigt', nein: 'nicht bestätigt (ungültig)', '': '' }[r.talk]]); });
+  });
+  return out;
+}
+function saveCsv(btn, data, name) {
+  const csv = '\ufeff' + data.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click(); flash(btn, 'Gespeichert ✓'); }
+  catch (err) { flash(btn, 'Bitte „Kopieren“ nutzen'); }
+}
+$('#csvall').addEventListener('click', (e) => { const keep = cur, kf = klFilter; let all = []; klFilter = ''; FAECHER.forEach((f, i) => { cur = f; const t = longTable(); all = all.concat(i ? t.slice(1) : t); }); cur = keep; klFilter = kf; saveCsv(e.target, all, 'noten-alle.csv'); });
+$('#csvlong').addEventListener('click', (e) => saveCsv(e.target, longTable(), 'noten-einzeln-' + cur.repo.replace('nasch13-', '') + (klFilter ? '-' + klFilter : '') + '.csv'));
+$('#roster').addEventListener('click', () => {
+  const kls = cur.klassen;
+  $('#mbox').innerHTML = '<h3 style="margin:.2rem 0">Namensliste einfügen</h3><p>Damit siehst du auch, wer noch nichts abgegeben hat. Kopiere die Teilnehmerliste der Klasse (z. B. aus IServ) und füge sie ein, ein Name pro Zeile.</p>' +
+    '<label>Klasse <select class="kl" id="r-kl">' + kls.map((k) => '<option>' + esc(k) + '</option>').join('') + '</select></label>' +
+    '<textarea id="r-txt" style="width:100%;min-height:160px;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px" placeholder="Mia Muster&#10;Ali Yilmaz&#10;…"></textarea>' +
+    '<div class="row" style="margin-top:10px"><button class="btn soft sm" id="mclose">Abbrechen</button><button class="btn go sm" id="r-ok">Übernehmen</button></div>';
+  $('#modal').classList.add('on');
+  $('#r-ok').addEventListener('click', () => {
+    const kl = $('#r-kl').value; let n = 0;
+    $('#r-txt').value.split(/\r?\n/).map((l) => l.replace(/\t/g, ' ')).forEach((l) => {
+      let name = l.trim(); const m = name.match(/^([^,]+),\s*(.+)$/); if (m) name = m[2] + ' ' + m[1]; // „Nachname, Vorname“
+      name = cleanName(name); if (!name) return;
+      const k = C.normName(name); S.people[k] = Object.assign(S.people[k] || {}, { name, kl, roster: true }); n++;
+    });
+    store(); closeModal(); renderFach(); flash($('#roster'), n + ' Namen übernommen');
+  });
+});
+$('#print').addEventListener('click', () => { try { window.print(); } catch (e) {} });
+$('#backup').addEventListener('click', (e) => {
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'notenbuch-sicherung-' + new Date().toLocaleDateString('sv') + '.json'; a.click(); flash(e.target, 'Gespeichert ✓'); }
+  catch (err) { flash(e.target, 'Ging nicht'); }
+});
+$('#restore').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then((t) => { try { const x = JSON.parse(t); S = { codes: x.codes || {}, people: x.people || {}, talk: x.talk || {} }; store(); render(); $('#msg').textContent = 'Sicherung geladen.'; } catch (err) { $('#msg').textContent = 'Das ist keine Sicherung.'; } });
+});
+$('#wipe').addEventListener('click', () => {
+  $('#mbox').innerHTML = '<p><b>Wirklich alles löschen?</b></p><p>Alle eingelesenen Codes und Namen auf diesem Gerät werden entfernt. Speichere vorher eine Sicherung.</p><div class="row"><button class="btn soft sm" id="mclose">Abbrechen</button><button class="btn sm" style="background:var(--g6)" id="wipe-yes">Ja, löschen</button></div>';
+  $('#modal').classList.add('on');
+  $('#wipe-yes').addEventListener('click', () => { S = { codes: {}, people: {}, talk: {} }; store(); closeModal(); render(); });
+});
+$('#talks').innerHTML = '<div class="empty">Lade Lernchecks …</div>';
+loadTests().then(render);
+}
+</script>
+</body></html>
