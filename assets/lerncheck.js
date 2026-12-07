@@ -1,17 +1,18 @@
-/* NaSch13 Lerncheck – Schülerseite. Enthält keine Lösungen; wertet nicht aus. */
+/* NaSch13 Lerncheck – Schülerseite. Enthält keine Lösungen im Klartext, nur Prüf-Hashes.
+   Am Ende: sofort Punkte und Note, Kurzvortrag-Los (steckt im Seed, nicht wegklickbar), Code für IServ. */
 (function () {
   'use strict';
   const C = window.NaschCore, T = window.NASCH_TEST;
-  const tests = {}; tests[T.prefix] = T;
   const KEY = 'nasch13:lc:' + T.prefix;
   const $ = (s) => document.querySelector(s);
   const show = (id) => document.querySelectorAll('[data-view]').forEach((v) => (v.hidden = v.dataset.view !== id));
   let st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   const save = () => localStorage.setItem(KEY, JSON.stringify(st));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const GR = ['', 'sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenügend'];
 
   function init() {
-    if (st && st.code) return showCode();
+    if (st && st.code) return showDone();
     if (st && st.running) return startTest(true);
     show('start');
   }
@@ -73,15 +74,79 @@
   $('#submit-no').addEventListener('click', () => modal.classList.remove('open'));
   $('#submit-yes').addEventListener('click', () => { modal.classList.remove('open'); finish(); });
 
+  function correctList(paper, answers) {
+    return paper.map((p, i) => C.isCorrect(T, p, answers[i]));
+  }
+
+  let finishing = false;
   function finish() {
-    if (!st.running) return;
+    if (!st.running || finishing) return;
+    finishing = true;
     clearInterval(timerId);
     const paper = C.buildPaper(T, st.seed);
     const answers = paper.map((_, i) => (st.answers[i] == null ? null : st.answers[i]));
-    st.code = C.makeResult(T, { seed: st.seed, name: st.name, start: st.start, minutes: Math.ceil((Date.now() - st.start) / 60000), leaves: st.leaves, answers });
-    st.running = false; save(); showCode();
+    const minutes = Math.ceil((Date.now() - st.start) / 60000);
+    st.code = C.makeResult(T, { seed: st.seed, name: st.name, start: st.start, minutes, leaves: st.leaves, answers });
+    st.minutes = minutes; st.running = false; save();
+    st.correct = correctList(paper, answers);
+    save(); showDone();
   }
-  function showCode() {
+
+  function talkUrl(tp) {
+    const p = st.name.trim().split(/\s+/);
+    const short = p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : p[0];
+    return 'vortrag.html#' + new URLSearchParams({ p: T.prefix, t: tp[0].key, n: short, s: st.seed, h: C.nameHash(st.name) }).toString();
+  }
+  function talkStatus() {
+    try { return JSON.parse(localStorage.getItem('nasch13:v:' + T.prefix + ':' + st.seed) || 'null'); } catch (e) { return null; }
+  }
+
+  function showDone() {
+    const paper = C.buildPaper(T, st.seed);
+    if (!st.correct) { st.correct = correctList(paper, paper.map((_, i) => (st.answers[i] == null ? null : st.answers[i]))); save(); }
+    const ok = st.correct.filter(Boolean).length, n = st.correct.length;
+    const pct = Math.round(100 * ok / n), g = C.gradeOf(pct, T.noteKey);
+    const wrongTks = paper.map((p, i) => (st.correct[i] ? null : T.questions[p.qi].tk));
+    const why = C.talkDraw(T, { seed: st.seed, leaves: Math.min(15, st.leaves), minutes: st.minutes });
+    const tp = why ? C.talkPick(T, st.seed, wrongTks) : null;
+    const v = tp ? talkStatus() : null;
+
+    // Ergebnis
+    let h = '<div class="card done"><div class="kicker">Dein Ergebnis</div>' +
+      '<p style="font-size:1.25rem;margin:.2rem 0"><b>' + ok + ' von ' + n + '</b> richtig · <b>' + pct + ' %</b></p>' +
+      '<p style="font-size:1.6rem;margin:.2rem 0">Note <b>' + g + '</b> (' + GR[g] + ')' + (tp && !(v && v.ok) ? ' <small class="muted">vorläufig</small>' : '') + '</p>' +
+      '<p class="muted">' + esc(st.name) + (st.klasse ? ' · ' + esc(st.klasse) : '') + '</p></div>';
+
+    // Kurzvortrag
+    if (tp) {
+      const who = T.talkWho || 'deiner Lehrkraft';
+      if (v && v.ok) h += '<div class="card eco"><div class="kicker">Kurzvortrag</div><p><b>✓ Bestätigt.</b> Deine Note zählt.</p></div>';
+      else if (v && !v.ok) h += '<div class="warn"><b>Kurzvortrag nicht bestätigt.</b> Der Lerncheck ist ungültig. Sprich mit ' + esc(who) + '.</div>';
+      else h += '<div class="card" style="border:3px solid #e0a100"><div class="kicker">🎤 Du hältst einen Kurzvortrag</div>' +
+        '<p>' + esc(why) + ' Deine Note zählt erst, wenn dein Kurzvortrag bestätigt ist.</p>' +
+        '<p><b>Wann und wo:</b> In der nächsten Stunde gehst du zu <b>' + esc(who) + '</b> und zeigst diese Seite.</p>' +
+        '<p><b>2 Minuten, frei sprechen:</b><br>1) ' + esc(tp[0].t) + '<br>2) ' + esc(tp[1].t) + '</p>' +
+        '<a class="btn blue big" href="' + esc(talkUrl(tp)) + '">🎤 Vortragskarte öffnen</a>' +
+        '<p class="muted"><small>Die Lehrkraft hakt dort ab. Ist der Vortrag nicht bestätigt, ist der Lerncheck ungültig.</small></p></div>';
+    } else {
+      h += '<div class="card eco"><p><b>Kein Kurzvortrag diesmal.</b> Deine Note steht.</p></div>';
+    }
+    $('#result').innerHTML = h;
+
+    // Rückmeldung je Frage (ohne Lösungen)
+    let r = '<div class="card"><div class="kicker">Deine Antworten</div>';
+    const todo = new Set();
+    paper.forEach((p, i) => {
+      const q = T.questions[p.qi];
+      r += '<div class="res ' + (st.correct[i] ? 'ok' : 'no') + '"><div class="mark">' + (st.correct[i] ? '✓' : '✗') + '</div><div>' + esc(C.fillText(q.q, p.params)) +
+        (st.correct[i] ? '' : '<br><small>📖 Nacharbeiten: ' + esc(q.ref) + '</small>') + '</div></div>';
+      if (!st.correct[i]) todo.add(q.ref);
+    });
+    r += '</div>';
+    if (todo.size) r += '<div class="card proof"><div class="kicker">Dein Plan zum Nacharbeiten</div>' + [...todo].map((x) => '<div class="check"><input type="checkbox"><span>' + esc(x) + '</span></div>').join('') + '</div>';
+    else r += '<div class="card eco"><b>Stark! Alles richtig.</b> Hilf jemandem aus deinem Team beim Nacharbeiten.</div>';
+    $('#fb-out').innerHTML = r;
+
     $('#code').textContent = st.code;
     $('#code-name').textContent = st.name + (st.klasse ? ' · ' + st.klasse : '');
     show('done');
@@ -92,29 +157,7 @@
       () => { $('#copy').textContent = 'Kopiert ✓'; },
       () => { $('#copy').textContent = 'Bitte Code abschreiben'; });
   });
-
-  // Rückmeldung
-  $('#fb-btn').addEventListener('click', () => {
-    const out = $('#fb-out'); out.innerHTML = '';
-    try {
-      const f = C.readFeedback(tests, $('#fb-code').value);
-      const gradeTxt = f.grade === 7 ? 'ungültig – sprich mit deiner Lehrkraft' : ['', 'sehr gut (1)', 'gut (2)', 'befriedigend (3)', 'ausreichend (4)', 'mangelhaft (5)', 'ungenügend (6)'][f.grade];
-      let html = '<div class="card done"><div class="kicker">Deine Rückmeldung</div><p style="font-size:1.2rem"><b>' + f.percent + ' %</b> · Note: <b>' + gradeTxt + '</b></p>';
-      const ok = f.correct.filter(Boolean).length;
-      html += '<p>' + ok + ' von ' + f.correct.length + ' Fragen richtig.</p></div><div class="card">';
-      const todo = new Set();
-      f.paper.forEach((p, i) => {
-        const q = T.questions[p.qi];
-        html += '<div class="res ' + (f.correct[i] ? 'ok' : 'no') + '"><div class="mark">' + (f.correct[i] ? '✓' : '✗') + '</div><div>' + esc(C.fillText(q.q, p.params)) +
-          (f.correct[i] ? '' : '<br><small>📖 Nacharbeiten: ' + esc(q.ref) + '</small>') + '</div></div>';
-        if (!f.correct[i]) todo.add(q.ref);
-      });
-      html += '</div>';
-      if (todo.size) html += '<div class="card proof"><div class="kicker">Dein Plan zum Nacharbeiten</div>' + [...todo].map((r) => '<div class="check"><input type="checkbox"><span>' + esc(r) + '</span></div>').join('') + '</div>';
-      else html += '<div class="card eco"><b>Stark! Alles richtig.</b> Hilf jemandem aus deinem Team beim Nacharbeiten.</div>';
-      out.innerHTML = html;
-    } catch (e) { out.innerHTML = '<div class="warn">' + esc(e.message) + '</div>'; }
-  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted && st && st.code) showDone(); });
 
   init();
 })();
