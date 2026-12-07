@@ -65,10 +65,12 @@
       $('#v-code').textContent = code;
       $('#v-res').innerHTML = `${esc(P.n)} · ${esc(T.title)} · ${now.toLocaleDateString('de-DE')} · ${n} von ${total} Kernpunkten · ` + (n >= need ? '<b class="ok">bestätigt</b>' : '<b class="no">nicht bestätigt</b>') + ` · Lehrkraft: ${esc(kz)}`;
       $('#v-sigimg').src = cv.toDataURL('image/png');
+      try { localStorage.setItem('nasch13:v:' + P.p + ':' + P.s, JSON.stringify({ ok: n >= need, code })); } catch (e) {}
       $('#v-out').hidden = false;
       boxes.forEach((x) => { x.disabled = true; }); $('#v-kz').disabled = true;
       $('#v-out').scrollIntoView({ behavior: 'smooth' });
     });
+    $('#v-copy').addEventListener('click', () => { const t = P.n + ' · ' + $('#v-code').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('#v-copy').textContent = 'Kopiert ✓'; }, () => { $('#v-copy').textContent = 'Bitte abschreiben'; }); });
     $('#v-print').addEventListener('click', () => window.print());
     window.addEventListener('resize', () => { if (!$('#v-rate').hidden) fit(); });
     $('#v-teach').addEventListener('click', fit);

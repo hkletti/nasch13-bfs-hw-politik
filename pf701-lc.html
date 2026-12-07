@@ -17,11 +17,11 @@
 </div>
 
 <section data-view="start">
-  <div class="flow lc"><div class="flow-h">🔑 Lerncheck – mit Code</div><p>Am Ende bekommst du einen <b>Code</b>. Den gibst du in <b>IServ</b> ab. Das gibt deine Note.</p><ol class="road" aria-label="Ablauf in 3 Schritten"><li class="ok"><i>1</i><b>Üben</b><span>✓ fertig</span></li><li class="on"><i>2</i><b>Lerncheck</b><span>Du bist hier</span></li><li><i>3</i><b>Code</b><span>in IServ abgeben</span></li></ol></div>
+  <div class="flow lc"><div class="flow-h">🔑 Lerncheck – mit Code</div><p>Am Ende siehst du <b>sofort deine Note</b>. Dann gibst du deinen <b>Code</b> in <b>IServ</b> ab, damit sie zählt.</p><ol class="road" aria-label="Ablauf in 3 Schritten"><li class="ok"><i>1</i><b>Üben</b><span>✓ fertig</span></li><li class="on"><i>2</i><b>Lerncheck</b><span>Du bist hier</span></li><li><i>3</i><b>Code</b><span>in IServ abgeben</span></li></ol></div>
   <div class="card mission"><div class="kicker">So läuft der Lerncheck</div>
     <p>Du bekommst <b>12 Fragen</b> und hast <b>15 Minuten</b>. Jede Person hat andere Fragen in anderer Reihenfolge.</p>
     <p>Bleib auf dieser Seite. Wenn du die Seite verlässt (andere App, Suche, KI), wird das gezählt.</p>
-    <p>Am Ende bekommst du einen <b>Code</b>. Den gibst du in der IServ-Aufgabe „BFS-HW · Politik · Lerncheck Einheit 7 Gründen wie die NaSch13 (NaSch13)“ ab. Die Seite zeigt dir danach Schritt für Schritt, wie das geht.</p><p>Dein Ergebnis siehst du, wenn deine Lehrkraft ausgewertet hat.</p></div>
+    <p>Am Ende bekommst du einen <b>Code</b>. Den gibst du in der IServ-Aufgabe „BFS-HW · Politik · Lerncheck Einheit 7 Gründen wie die NaSch13 (NaSch13)“ ab. Die Seite zeigt dir danach Schritt für Schritt, wie das geht.</p><p>Deine <b>Note siehst du sofort</b> am Ende. Manchmal wird ein <b>Kurzvortrag</b> (2 Minuten) ausgelost. Das zeigt dir die Seite auch sofort.</p></div>
   <div class="card">
     <label class="f" for="name">Vor- und Nachname</label><input type="text" id="name" autocomplete="name">
     <label class="f" for="klasse">Klasse</label><input type="text" id="klasse">
@@ -37,8 +37,10 @@
   <div class="btns"><button class="btn green" id="submit-btn" type="button">Abgeben</button></div>
 </section>
 <section data-view="done" hidden>
-  <div class="card done"><div class="kicker">Geschafft – jetzt abgeben</div>
-    <p>Dein Lerncheck ist fertig. Damit er zählt, musst du deinen <b>Code bei IServ abgeben</b>. Das dauert 1 Minute.</p>
+  <div class="flow lc"><ol class="road" aria-label="Ablauf in 3 Schritten"><li class="ok"><i>1</i><b>Üben</b><span>✓ fertig</span></li><li class="ok"><i>2</i><b>Lerncheck</b><span>✓ fertig</span></li><li class="on"><i>3</i><b>Code</b><span>jetzt in IServ abgeben</span></li></ol></div>
+  <div id="result"></div>
+  <div class="card"><div class="kicker">Jetzt noch: Code bei IServ abgeben</div>
+    <p>Damit deine Note zählt, gibst du deinen <b>Code bei IServ</b> ab. Das dauert 1 Minute.</p>
     <p id="code-name" class="muted"></p>
     <div class="bigcode" id="code"></div>
   </div>
@@ -57,13 +59,8 @@
       <small class="muted">Die Bilder sind vereinfacht. Bei dir sieht IServ ähnlich aus.</small></div></div>
     <div class="step"><div class="num">✓</div><div><b>Kontrolle:</b> Zeig deiner Lehrkraft kurz den Bildschirm mit „abgegeben“.</div></div>
   </div>
+  <div id="fb-out"></div>
 </section>
-<div class="card no-print" style="margin-top:22px"><div class="kicker">Rückmeldung ansehen</div>
-  <p>Hast du von deiner Lehrkraft einen Rückmeldecode bekommen? Tippe ihn hier ein.</p>
-  <input type="text" id="fb-code" placeholder="R-PGRU-…" autocapitalize="characters">
-  <div class="btns"><button class="btn ghost" id="fb-btn" type="button">Rückmeldung zeigen</button></div>
-</div>
-<div id="fb-out"></div>
 <div class="modal" id="submit-modal"><div class="box"><p><b>Jetzt abgeben?</b></p><p class="muted" id="submit-info"></p>
 <div class="btns"><button class="btn ghost" id="submit-no" type="button">Weiter bearbeiten</button><button class="btn green" id="submit-yes" type="button">Ja, abgeben</button></div></div></div>
 
