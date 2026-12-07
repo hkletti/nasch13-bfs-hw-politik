@@ -29,9 +29,9 @@
     if (words.some((w) => KEYS.some((k) => w.includes(k)))) return 'keyboard';
     const long = words.filter((w) => w.length > 2);
     const noVowel = long.filter((w) => !/[aeiouyäöü]/.test(w)).length;
-    if (long.length && noVowel / long.length > 0.3) return 'vowels';
+    if (long.length >= 3 && noVowel / long.length > 0.3) return 'vowels';
     if (words.length >= 5 && new Set(words).size / words.length < 0.5) return 'same';
-    if (!hasTerms && words.length >= 4 && !words.some((w) => FUNC.has(w))) return 'func';
+    if (!hasTerms && words.length >= 8 && !/[,;\n]/.test(text) && !words.some((w) => FUNC.has(w))) return 'func';
     if (words.length >= 3 && words.every((w) => w.length === 1)) return 'letters';
     return '';
   }
@@ -78,7 +78,8 @@
     const n = countWords(v);
     if (n < min) { mark(el, 'no', L('✗ Please write more: at least ' + min + ' words (now ' + n + ').', '✗ Schreib bitte mehr: mindestens ' + min + ' Wörter (jetzt ' + n + ').')); return; }
     const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const has = (w) => new RegExp('(^|[^A-Za-zÄÖÜäöüß])' + esc(w).replace(/'/g, "['’]"), 'i').test(v);
+    const ap = (s) => s.replace(/[’‘`´]/g, "'");
+    const has = (w) => { w = ap(w); return new RegExp((/^[A-Za-zÄÖÜäöüß0-9]/.test(w) ? '(^|[^A-Za-zÄÖÜäöüß])' : '') + esc(w), 'i').test(ap(v)); };
     const miss = terms.filter((g) => !g.some(has));
     if (miss.length) {
       mark(el, 'no', L('✗ Good start! Something important is still missing. ', '✗ Guter Anfang! Etwas Wichtiges fehlt noch. ') + (tries['t:' + el.dataset.k] = (tries['t:' + el.dataset.k] || 0) + 1, save(), tries['t:' + el.dataset.k] >= 2 ? '💡 ' + tipFor(el) : L('Read the task again.', 'Lies die Aufgabe noch mal.')));
