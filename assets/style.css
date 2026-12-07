@@ -241,3 +241,41 @@ input.ok,select.ok,textarea.ok{border-color:#10b981!important;background:#ecfdf5
 input.no,select.no,textarea.no{border-color:#ef4444!important;background:#fef2f2}
 td .fb{font-size:.8rem}
 .think{margin-top:.6rem;padding:.6rem .8rem;border:1px dashed #94a3b8;border-radius:12px;background:#f8fafc}
+
+/* ===== Ablauf-Kasten (07.12.2026): Übungsblatt = kein Code · Lerncheck = Code → IServ ===== */
+.flow{border:3px solid #b7791f;background:#fff8e1;color:#121417;border-radius:14px;padding:12px 14px;margin:12px 0}
+.flow.lc{border-color:#13996b;background:#e6f6ef}
+.flow .flow-h{font-size:1.2rem;font-weight:800;line-height:1.2}
+.flow p{margin:.3rem 0 .65rem}
+.flow.end{border-width:2px;padding:10px 14px}
+.flow.end .flow-h{font-size:1.05rem}
+.flow.end p{margin-bottom:0}
+.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.road li{position:relative;background:#fff;border:2px solid #d9dde5;border-radius:12px;padding:7px 4px 8px;text-align:center;color:#5b6270;font-size:.78rem;line-height:1.2}
+.road li i{display:grid;place-items:center;width:1.5rem;height:1.5rem;margin:0 auto .2rem;border-radius:50%;background:#eef0f4;color:#121417;font-style:normal;font-weight:800;font-size:.85rem}
+.road li b{display:block;font-size:.92rem;color:#121417}
+.road li span{display:block}
+.road li+li::before{content:"›";position:absolute;left:-13px;top:50%;transform:translateY(-55%);font-size:1.2rem;font-weight:800;color:#5b6270}
+.road li.on{background:#121417;border-color:#121417;color:#fff}
+.road li.on b{color:#fff}
+.road li.on i{background:#ffd34d;color:#121417}
+.road li.ok{border-color:#13996b;color:#0b7a55}
+.road li.ok i{background:#13996b;color:#fff}
+@media (max-width:380px){
+  .flow{padding:10px}
+  .road{gap:12px}
+  .road li{font-size:.72rem;padding:6px 2px 7px}
+  .road li b{font-size:.84rem}
+  .road li+li::before{left:-10px}
+}
+@media print{
+  .flow{border:1.5px solid #000;background:#fff!important;border-radius:8px;padding:6px 10px;margin:6px 0;break-inside:avoid}
+  .flow .flow-h{font-size:11pt}
+  .road{gap:14px}
+  .road li{border:1px solid #777;color:#000;padding:3px;font-size:8pt}
+  .road li b{font-size:9pt;color:#000}
+  .road li i{display:inline;background:none!important;color:#000!important;margin:0}
+  .road li.on{background:#fff;border:2px solid #000;color:#000}
+  .road li.on b{color:#000}
+  .road li.ok{border-color:#777;color:#000}
+}
