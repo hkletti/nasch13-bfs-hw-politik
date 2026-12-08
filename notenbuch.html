@@ -120,9 +120,9 @@ select.kl{border:1px solid var(--line);border-radius:10px;padding:.3rem .4rem;mi
 <section id="fach" hidden>
   <button class="btn soft sm back no-print" id="back" type="button">← Alle Fächer</button>
   <div class="bar"><h2 id="f-title" style="margin:0"></h2>
-    <div class="row no-print"><button class="btn sm" id="csv" type="button">Als Tabelle speichern</button><button class="btn soft sm" id="copy" type="button">Kopieren</button><button class="btn soft sm" id="csvlong" type="button">CSV je Lerncheck</button><button class="btn soft sm" id="print" type="button">Drucken / PDF</button><button class="btn soft sm" id="roster" type="button">Namensliste einfügen</button></div></div>
+    <div class="row no-print"><button class="btn sm" id="csv" type="button">Als Tabelle speichern</button><button class="btn soft sm" id="copy" type="button">Kopieren</button><button class="btn sm" id="tl" type="button" style="background:#13996b">Datei fürs Notenprogramm</button><button class="btn soft sm" id="csvlong" type="button">CSV je Lerncheck</button><button class="btn soft sm" id="print" type="button">Drucken / PDF</button><button class="btn soft sm" id="roster" type="button">Namensliste einfügen</button></div></div>
   <div class="chips no-print" id="kl-chips"></div>
-  <div class="howto no-print"><b>So kommt es in dein Notenprogramm:</b> Unter „Schriftlich (Klausuren)“ eine Klausur <b>„Lernchecks“</b> mit <b>max. Punktzahl 100</b> anlegen. Bei jeder Person die Zahl aus <b>Ø %</b> als Punkte eintragen. Die Reihenfolge (Nachname, Vorname) ist wie im Notenprogramm. <span class="muted">Lieber jeden Lerncheck einzeln? Oben auf „Punkte“ umschalten und je Lerncheck eine Klausur mit der Fragenzahl als max. Punktzahl anlegen.</span></div>
+  <div class="howto no-print"><b>So kommt es in dein Notenprogramm:</b><br>1. Einmal je Klasse: Im Notenprogramm „Als CSV exportieren“, hier „Namensliste einfügen“ → Datei laden. Dann stimmen alle Namen genau.<br>2. Klasse antippen → <b>„Datei fürs Notenprogramm“</b>.<br>3. Im Notenprogramm im selben Fach „Teilleistung importieren“ → diese Datei. Die Lernchecks zählen dann 50 %, deine Mitarbeit die anderen 50 %. <span class="muted">Ohne Import: Klausur „Lernchecks“ mit max. 100 Punkten anlegen und Ø % als Punkte eintippen.</span></div>
   <div class="chips no-print" id="view-sw" style="margin-top:8px"><span style="align-self:center;font-weight:700;margin-right:4px">Zeigen:</span><button class="chip" data-view="note" type="button">Noten</button><button class="chip" data-view="pkt" type="button">Punkte</button></div>
   <div class="card">
     <div class="scroll"><table class="list" id="tab"></table></div>
@@ -147,7 +147,7 @@ const TESTBASE = "/";
 const C = window.NaschCore, $ = (s) => document.querySelector(s), LS = "nasch13:notenbuch";
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GR = ['', 'sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenügend'];
-let S = { codes: {}, people: {}, talk: {} };
+let S = { codes: {}, people: {}, talk: {}, meta: {} };
 try { const x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x) S = Object.assign(S, x); } catch (e) {}
 const store = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };
 const TESTS = {}, FACH_OF = {};
@@ -245,14 +245,14 @@ function rows(fach) {
     p.t[r.T.prefix] = r; // letzter Versuch zählt
   });
   if (fach) Object.entries(S.people).forEach(([k, p]) => {
-    if (p.roster && fach.klassen.indexOf(p.kl) >= 0 && !P[k]) P[k] = { key: k, name: p.name, kl: p.kl, t: {} };
+    if (p.roster && (fach.klassen.indexOf(p.kl) >= 0 || (p.f || []).indexOf(fach.repo) >= 0) && !P[k]) P[k] = { key: k, name: p.name, kl: p.kl, t: {} };
   });
   Object.values(P).forEach((p) => {
     const ps = Object.values(p.t).map((r) => (r.final === 'x' ? 0 : r.pct));
     p.n = ps.length;
     p.avg = ps.length ? cut(ps.reduce((a, b) => a + b, 0) / ps.length) : null; // Prozent, abgeschnitten wie im Notenprogramm
     p.grade = p.avg == null ? null : C.gradeOf(p.avg, Object.values(p.t)[0].T.noteKey);
-    p.nv = nv(p.name);
+    const sp = S.people[p.key]; p.nv = sp && sp.nn ? sp.nn + ', ' + sp.vn : nv(p.name);
     if (!S.people[p.key] && p.key.indexOf('-') < 0) S.people[p.key] = { name: p.name, kl: p.kl };
   });
   return Object.values(P).sort((a, b) => (a.kl || '~').localeCompare(b.kl || '~') || a.nv.localeCompare(b.nv, 'de'));
@@ -369,26 +369,79 @@ function longTable() {
   });
   return out;
 }
+// CSV aus dem Notenprogramm „Notenberechnung – BBS II Wolfsburg“ (Als CSV exportieren) als Namensliste
+function csvRows(t) {
+  const out = []; let row = [], f = '', q = false;
+  t = t.replace(/^\ufeff/, '');
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ';') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if (row.some((x) => x !== '')) out.push(row); row = []; }
+    else f += c;
+  }
+  row.push(f); if (row.some((x) => x !== '')) out.push(row);
+  return out;
+}
+function rosterCsv(t) {
+  const R = csvRows(t), h = R[0] || [], col = (n) => h.indexOf(n);
+  const iK = col('Klasse'), iN = col('Nachname'), iV = col('Vorname'), iF = col('Fach/Lernfeld'), iL = col('Lehrkraft');
+  if (iN < 0 || iV < 0) return -1;
+  let n = 0;
+  R.slice(1).forEach((r) => {
+    const nn = (r[iN] || '').trim(), vn = (r[iV] || '').trim(); if (!nn || !vn) return;
+    const kl = iK >= 0 ? (r[iK] || '').trim() : '', name = vn + ' ' + nn, k = C.normName(name);
+    const p = S.people[k] = Object.assign(S.people[k] || {}, { name, nn, vn, roster: true });
+    if (kl) p.kl = kl;
+    p.f = (p.f || []).filter((x) => x !== cur.repo).concat([cur.repo]);
+    if (kl) S.meta[cur.repo + '|' + kl] = { fach: iF >= 0 ? r[iF] : cur.fach, lk: iL >= 0 ? r[iL] : '' };
+    n++;
+  });
+  return n;
+}
+const TL_HEAD = ['Klasse', 'Fach/Lernfeld', 'Lehrkraft', 'Nachname', 'Vorname', 'Schriftlich (%)', 'Note schriftlich', 'Mitarbeit (%)', 'Note Mitarbeit', 'Gesamt (%)', 'Notenschnitt erlasskonform', 'Note erlasskonform', 'Vorschlag nach Prozent', 'Zeugnisnote', 'Arbeitsverhalten', 'Sozialverhalten'];
+function tlTable(kl) {
+  const m = S.meta[cur.repo + '|' + kl] || { fach: cur.fach, lk: 'ki' };
+  const P = rows(cur).filter((p) => p.kl === kl).sort((a, b) => a.nv.localeCompare(b.nv, 'de'));
+  return [TL_HEAD].concat(P.map((p) => {
+    const nn = p.nv.split(', ')[0], vn = p.nv.split(', ').slice(1).join(', ');
+    const pc = p.avg == null ? '' : String(Math.floor(p.avg + 1e-9)), g = p.grade || '';
+    // Lernchecks = schriftlicher Teil; Mitarbeit trägt die Lehrkraft im Notenprogramm selbst ein
+    return [kl, m.fach, m.lk, nn, vn, pc, g, '', '', pc, g, g, g, '', '', ''];
+  }));
+}
 function saveCsv(btn, data, name) {
   const csv = '\ufeff' + data.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click(); flash(btn, 'Gespeichert ✓'); }
   catch (err) { flash(btn, 'Bitte „Kopieren“ nutzen'); }
 }
 $('#csvall').addEventListener('click', (e) => { const keep = cur, kf = klFilter; let all = []; klFilter = ''; FAECHER.forEach((f, i) => { cur = f; const t = longTable(); all = all.concat(i ? t.slice(1) : t); }); cur = keep; klFilter = kf; saveCsv(e.target, all, 'noten-alle.csv'); });
+$('#tl').addEventListener('click', (e) => {
+  const kls = [...new Set(rows(cur).map((p) => p.kl).filter(Boolean))];
+  const kl = klFilter || (kls.length === 1 ? kls[0] : '');
+  if (!kl) { flash(e.target, 'Erst oben eine Klasse antippen'); return; }
+  saveCsv(e.target, tlTable(kl), 'Teilleistung_' + kl + '_' + cur.fach + '.csv');
+});
 $('#csvlong').addEventListener('click', (e) => saveCsv(e.target, longTable(), 'noten-einzeln-' + cur.repo.replace('nasch13-', '') + (klFilter ? '-' + klFilter : '') + '.csv'));
 $('#roster').addEventListener('click', () => {
   const kls = cur.klassen;
-  $('#mbox').innerHTML = '<h3 style="margin:.2rem 0">Namensliste einfügen</h3><p>Damit siehst du auch, wer noch nichts abgegeben hat. Kopiere die Teilnehmerliste der Klasse (z. B. aus IServ) und füge sie ein, ein Name pro Zeile.</p>' +
+  $('#mbox').innerHTML = '<h3 style="margin:.2rem 0">Namensliste einfügen</h3><p>Damit siehst du auch, wer noch nichts abgegeben hat, und die Namen passen genau zum Notenprogramm.</p><p><b>Am besten:</b> Im Notenprogramm bei der Klasse und dem Fach „Als CSV exportieren“ und die Datei hier laden. <label class="btn go sm" style="margin-top:4px">CSV aus dem Notenprogramm laden<input type="file" id="r-file" accept=".csv,text/csv" hidden></label></p><p class="muted" style="color:var(--muted)">Oder eine Namensliste einfügen, ein Name pro Zeile:</p>' +
     '<label>Klasse <select class="kl" id="r-kl">' + kls.map((k) => '<option>' + esc(k) + '</option>').join('') + '</select></label>' +
     '<textarea id="r-txt" style="width:100%;min-height:160px;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px" placeholder="Mia Muster&#10;Ali Yilmaz&#10;…"></textarea>' +
     '<div class="row" style="margin-top:10px"><button class="btn soft sm" id="mclose">Abbrechen</button><button class="btn go sm" id="r-ok">Übernehmen</button></div>';
   $('#modal').classList.add('on');
+  $('#r-file').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then((t) => { const n = rosterCsv(t); if (n < 0) { flash($('#r-ok'), 'Das ist keine Datei aus dem Notenprogramm'); return; } store(); closeModal(); renderFach(); flash($('#roster'), n + ' Namen übernommen'); });
+  });
   $('#r-ok').addEventListener('click', () => {
+    if (/"?Nachname"?\s*;\s*"?Vorname/.test($('#r-txt').value)) { const n = rosterCsv($('#r-txt').value); store(); closeModal(); renderFach(); flash($('#roster'), n + ' Namen übernommen'); return; }
     const kl = $('#r-kl').value; let n = 0;
     $('#r-txt').value.split(/\r?\n/).map((l) => l.replace(/\t/g, ' ')).forEach((l) => {
       let name = l.trim(); const m = name.match(/^([^,]+),\s*(.+)$/); if (m) name = m[2] + ' ' + m[1]; // „Nachname, Vorname“
       name = cleanName(name); if (!name) return;
-      const k = C.normName(name); S.people[k] = Object.assign(S.people[k] || {}, { name, kl, roster: true }); n++;
+      const k = C.normName(name), extra = m ? { nn: cleanName('x ' + m[1]).slice(2), vn: cleanName('x ' + m[2]).slice(2) } : {};
+      S.people[k] = Object.assign(S.people[k] || {}, { name, kl, roster: true }, extra); n++;
     });
     store(); closeModal(); renderFach(); flash($('#roster'), n + ' Namen übernommen');
   });
@@ -400,12 +453,12 @@ $('#backup').addEventListener('click', (e) => {
 });
 $('#restore').addEventListener('change', (e) => {
   const f = e.target.files[0]; if (!f) return;
-  f.text().then((t) => { try { const x = JSON.parse(t); S = { codes: x.codes || {}, people: x.people || {}, talk: x.talk || {} }; store(); render(); $('#msg').textContent = 'Sicherung geladen.'; } catch (err) { $('#msg').textContent = 'Das ist keine Sicherung.'; } });
+  f.text().then((t) => { try { const x = JSON.parse(t); S = { codes: x.codes || {}, people: x.people || {}, talk: x.talk || {}, meta: x.meta || {} }; store(); render(); $('#msg').textContent = 'Sicherung geladen.'; } catch (err) { $('#msg').textContent = 'Das ist keine Sicherung.'; } });
 });
 $('#wipe').addEventListener('click', () => {
   $('#mbox').innerHTML = '<p><b>Wirklich alles löschen?</b></p><p>Alle eingelesenen Codes und Namen auf diesem Gerät werden entfernt. Speichere vorher eine Sicherung.</p><div class="row"><button class="btn soft sm" id="mclose">Abbrechen</button><button class="btn sm" style="background:var(--g6)" id="wipe-yes">Ja, löschen</button></div>';
   $('#modal').classList.add('on');
-  $('#wipe-yes').addEventListener('click', () => { S = { codes: {}, people: {}, talk: {} }; store(); closeModal(); render(); });
+  $('#wipe-yes').addEventListener('click', () => { S = { codes: {}, people: {}, talk: {}, meta: {} }; store(); closeModal(); render(); });
 });
 $('#talks').innerHTML = '<div class="empty">Lade Lernchecks …</div>';
 loadTests().then(render);
