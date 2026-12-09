@@ -41,7 +41,7 @@
     b.addEventListener('click', () => {
       const card = b.closest('.card');
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(card.innerText.replace(/🔊.*\n?/, ''));
+      const u = new SpeechSynthesisUtterance(card.innerText.replace(/🔊.*\n?/, '').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3✓✗☑]/gu, ' ').replace(/[→⇒➜]/g, ', ').replace(/[ \t]{2,}/g, ' '));
       u.lang = 'de-DE'; u.rate = 0.95; speechSynthesis.speak(u);
     });
   });
