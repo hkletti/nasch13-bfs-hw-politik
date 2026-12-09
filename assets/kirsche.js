@@ -331,9 +331,25 @@
     var s2 = document.createElement('style'); s2.textContent = css2; document.head.appendChild(s2);
     document.body.classList.add('k-lg'); document.documentElement.style.background = '#14080d';
     var tab = 'gesamt', remote = null;
+    // Feste Plätze: immer knapp vor der besten Punktzahl der Liste, wachsen mit (Helge 09.12.2026: „immer so leicht darüber“)
+    var JBASIS = { fall: 300, schlange: 120, feld: 320 }, JSTUFE = { fall: 1, schlange: 10, feld: 1 }, JMAX = { feld: 599 };
+    function jediPunkte(t, best) {
+      var basis = t === 'gesamt' ? ORDER.reduce(function (a, g) { return a + JBASIS[g]; }, 0) : JBASIS[t];
+      var u = JSTUFE[t] || 1, tag = Math.floor(Date.now() / 864e5);
+      var schritt = Math.max(u, Math.round(Math.max(best, basis) * 0.035 / u) * u);
+      var out = [], wert = Math.max(basis, best);
+      for (var i = JEDI.length - 1; i >= 0; i--) {
+        var wackel = ((hash(t + tag + i) % 3) * u);          // ändert sich täglich ein wenig
+        wert = wert + schritt + wackel;
+        if (JMAX[t]) wert = Math.min(JMAX[t] - i, wert);
+        out[i] = Math.round(wert / u) * u;
+      }
+      return out;
+    }
     function rows(list, isMe) {
+      var js = jediPunkte(tab, list.length ? list[0].s : 0);
       var top = JEDI.map(function (j, i) {
-        return '<div class="lg-row jedi"><span class="r">' + ['🥇', '🥈', '🥉'][i] + '</span><span class="n">' + j + '<small>' + JEDI_RANG + ' · unschlagbar</small></span><span class="s" aria-label="unendlich">∞</span></div>';
+        return '<div class="lg-row jedi"><span class="r">' + ['🥇', '🥈', '🥉'][i] + '</span><span class="n">' + j + '<small>' + JEDI_RANG + '</small></span><span class="s">' + js[i] + '</span></div>';
       }).join('');
       if (!list.length) return top + '<p class="sub">Platz ' + (JEDI.length + 1) + ' ist noch frei. Hol ihn dir!</p>';
       return top + list.map(function (e, i) {
