@@ -3,7 +3,7 @@
    Gemeinsame Bestenliste: API unten eintragen (Skript liga.php auf eigenem Webspace). Leer = nur dieses Gerät. */
 (function () {
   'use strict';
-  var API = '';                       // z. B. 'https://example.de/nasch13/liga.php'
+  var API = 'https://kletti.uber.space/liga/liga.php';                     // gemeinsame Liste auf Helges Uberspace (leer = nur dieses Gerät)
   // Feste, unschlagbare Plätze ganz oben in jeder Wertung (Reihenfolge = Platz). Leer lassen = keine festen Plätze.
   var JEDI = ['Herr Schlüter', 'Herr Kletti'];
   var JEDI_RANG = 'Großkirsch-Jedi';
