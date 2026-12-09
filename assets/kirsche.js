@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   var API = '';                       // z. B. 'https://example.de/nasch13/liga.php'
+  // Feste, unschlagbare Plätze ganz oben in jeder Wertung (Reihenfolge = Platz). Leer lassen = keine festen Plätze.
+  var JEDI = ['Herr Schlüter', 'Herr Kletti'];
+  var JEDI_RANG = 'Großkirsch-Jedi';
   var KEY = 'nasch13:kirsche';
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var EMO = /(?:\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*)/u;
@@ -318,7 +321,7 @@
       '.lg-b{background:#2c1520;color:#fff;border:1px solid #4a2333;border-radius:99px;padding:.5rem .9rem;font:600 .9rem/1 system-ui,sans-serif;cursor:pointer}', '.lg-b.p{background:#e11d48;border-color:#e11d48}',
       '.lg-tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 12px;padding-bottom:4px}', '.lg-tabs button{white-space:nowrap}', '.lg-tabs button[aria-pressed=true]{background:#fff;color:#14080d}',
       '.lg-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);margin:6px 0}',
-      '.lg-row.me{outline:2px solid #ff6b81;background:rgba(255,107,129,.12)}', '.lg-row .r{font:800 1.1rem/1 ui-monospace,monospace;width:2.2rem;text-align:center}',
+      '.lg-row.me{outline:2px solid #ff6b81;background:rgba(255,107,129,.12)}', '.lg-row.jedi{background:linear-gradient(90deg,rgba(255,184,107,.22),rgba(255,107,129,.12));border:1px solid rgba(255,184,107,.45)}', '.lg-row.jedi small{color:#ffd59e}', '.lg-row .r{font:800 1.1rem/1 ui-monospace,monospace;width:2.2rem;text-align:center}',
       '.lg-row .n{flex:1;font-weight:600}', '.lg-row .n small{display:block;color:#c9a3b0;font-weight:400}', '.lg-row .s{font:800 1.15rem/1 ui-monospace,monospace;color:#ffb3c1}',
       '.lg-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}',
       '.lg-c{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px}', '.lg-c h3{margin:.1rem 0 .3rem;font-size:1.05rem}', '.lg-c p{margin:.2rem 0 .6rem;color:#d9b6c2;font-size:.9rem}',
@@ -328,10 +331,29 @@
     var s2 = document.createElement('style'); s2.textContent = css2; document.head.appendChild(s2);
     document.body.classList.add('k-lg'); document.documentElement.style.background = '#14080d';
     var tab = 'gesamt', remote = null;
+    // Feste Plätze: immer knapp vor der besten Punktzahl der Liste, wachsen mit (Helge 09.12.2026: „immer so leicht darüber“)
+    var JBASIS = { fall: 300, schlange: 120, feld: 320 }, JSTUFE = { fall: 1, schlange: 10, feld: 1 }, JMAX = { feld: 599 };
+    function jediPunkte(t, best) {
+      var basis = t === 'gesamt' ? ORDER.reduce(function (a, g) { return a + JBASIS[g]; }, 0) : JBASIS[t];
+      var u = JSTUFE[t] || 1, tag = Math.floor(Date.now() / 864e5);
+      var schritt = Math.max(u, Math.round(Math.max(best, basis) * 0.035 / u) * u);
+      var out = [], wert = Math.max(basis, best);
+      for (var i = JEDI.length - 1; i >= 0; i--) {
+        var wackel = ((hash(t + tag + i) % 3) * u);          // ändert sich täglich ein wenig
+        wert = wert + schritt + wackel;
+        if (JMAX[t]) wert = Math.min(JMAX[t] - i, wert);
+        out[i] = Math.round(wert / u) * u;
+      }
+      return out;
+    }
     function rows(list, isMe) {
-      if (!list.length) return '<p class="sub">Noch keine Punkte. Sei die oder der Erste!</p>';
-      return list.map(function (e, i) {
-        var medal = ['🥇', '🥈', '🥉'][i] || (i + 1);
+      var js = jediPunkte(tab, list.length ? list[0].s : 0);
+      var top = JEDI.map(function (j, i) {
+        return '<div class="lg-row jedi"><span class="r">' + ['🥇', '🥈', '🥉'][i] + '</span><span class="n">' + j + '<small>' + JEDI_RANG + '</small></span><span class="s">' + js[i] + '</span></div>';
+      }).join('');
+      if (!list.length) return top + '<p class="sub">Platz ' + (JEDI.length + 1) + ' ist noch frei. Hol ihn dir!</p>';
+      return top + list.map(function (e, i) {
+        var r = i + 1 + JEDI.length, medal = ['🥇', '🥈', '🥉'][r - 1] || r;
         return '<div class="lg-row' + (isMe(e) ? ' me' : '') + '"><span class="r">' + medal + '</span><span class="n">' + e.n + (e.f ? '<small>' + e.f + '</small>' : '') + '</span><span class="s">' + e.s + '</span></div>';
       }).join('');
     }
@@ -359,7 +381,8 @@
         '<dl class="lg-lex"><h2>Kleines Fachlexikon</h2>' +
         '<dt>großkirschig <i>(Adj.)</i></dt><dd>Ein Vorhaben groß denken und so umsetzen, dass es im Alltag wirklich funktioniert. Beispiel: „Unser Hygieneplan ist großkirschig: kurz, klar, hängt an der richtigen Stelle.“</dd>' +
         '<dt>kleinkirschig <i>(Adj.)</i></dt><dd>Kleinteilig gedacht, am Ziel vorbei. Gegenteil von großkirschig. Beispiel: „Drei Formulare für einen Kaffee – das ist kleinkirschig.“</dd>' +
-        '<dt>Großkirschiger Move <i>(m.)</i></dt><dd>Eine Lösung, die mehr schafft als verlangt. Wird gern laut festgestellt.</dd></dl>' +
+        '<dt>Großkirschiger Move <i>(m.)</i></dt><dd>Eine Lösung, die mehr schafft als verlangt. Wird gern laut festgestellt.</dd>' +
+        (JEDI.length ? '<dt>' + JEDI_RANG + ' <i>(m.)</i></dt><dd>Höchster Rang der Liga. Ihn tragen derzeit: ' + JEDI.join(' und ') + '. Gilt als nicht erreichbar, aber Versuchen ist ausdrücklich erwünscht.</dd>' : '') + '</dl>' +
         '<p class="lg-note">Wer die Punkte schummelt, schummelt nur sich selbst – und das wäre kleinkirschig. Gespeichert werden nur Spitzname, Fach, Spiel und Punkte.' + (API ? '' : ' Die Punkte bleiben auf diesem Gerät.') + '</p>' +
         '</div>';
       root.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); }; });
