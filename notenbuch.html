@@ -142,7 +142,7 @@ select.kl{border:1px solid var(--line);border-radius:10px;padding:.3rem .4rem;mi
 <script src="assets/core.js"></script>
 <script>
 {
-const FAECHER = [{"repo": "nasch13-bfs-hw-englisch", "fach": "Englisch", "bg": "BFS-HW", "klassen": ["BF26HW-1"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["EJOB", "EWRK", "EBIZ", "ECOM", "ETRV", "EPRB", "EKIT"]}, {"repo": "nasch13-be-englisch", "fach": "Englisch", "bg": "BE", "klassen": ["BE26-2"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["BFRI", "BMOV", "BTRV", "BPLC", "BAPP", "BJOB"]}, {"repo": "nasch13-bes-englisch", "fach": "Englisch", "bg": "BES", "klassen": ["BES26-2"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["KFRI", "KMOV", "KTRV", "KPLC", "KAPP", "KJOB"]}, {"repo": "nasch13-bfs-hw-politik", "fach": "Politik", "bg": "BFS-HW", "klassen": ["BF26HW-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["PAUS", "PSCH", "PARB", "PLOH", "PSOZ", "PKAU", "PGRU"]}, {"repo": "nasch13-be-politik", "fach": "Politik", "bg": "BE", "klassen": ["BE26-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["QWEG", "QRCH", "QGLD", "QVTR", "QVRS", "QMIT"]}, {"repo": "nasch13-bes-politik", "fach": "Politik", "bg": "BES", "klassen": ["BES26-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["SZIE", "SGLD", "SRCH", "SKAU", "SKLA"]}];
+const FAECHER = [{"repo": "nasch13-bfs-hw-englisch", "fach": "Englisch", "bg": "BFS-HW", "klassen": ["BF26HW-1"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["EJOB", "EWRK", "EBIZ", "ECOM", "ETRV", "EPRB", "EKIT"]}, {"repo": "nasch13-bes-englisch", "fach": "Englisch", "bg": "BES", "klassen": ["BES26-2"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["KFRI", "KMOV", "KTRV", "KPLC", "KAPP", "KJOB"]}, {"repo": "nasch13-bfs-hw-politik", "fach": "Politik", "bg": "BFS-HW", "klassen": ["BF26HW-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["PAUS", "PSCH", "PARB", "PLOH", "PSOZ", "PKAU", "PGRU"]}, {"repo": "nasch13-be-politik", "fach": "Politik", "bg": "BE", "klassen": ["BE26-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["QWEG", "QRCH", "QGLD", "QVTR", "QVRS", "QMIT"]}, {"repo": "nasch13-bes-politik", "fach": "Politik", "bg": "BES", "klassen": ["BES26-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["SZIE", "SGLD", "SRCH", "SKAU", "SKLA"]}];
 const TESTBASE = "/";
 const C = window.NaschCore, $ = (s) => document.querySelector(s), LS = "nasch13:notenbuch";
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -245,7 +245,7 @@ function rows(fach) {
     p.t[r.T.prefix] = r; // letzter Versuch zählt
   });
   if (fach) Object.entries(S.people).forEach(([k, p]) => {
-    if (p.roster && (fach.klassen.indexOf(p.kl) >= 0 || (p.f || []).indexOf(fach.repo) >= 0) && !P[k]) P[k] = { key: k, name: p.name, kl: p.kl, t: {} };
+    if (p.roster && (p.f ? p.f.indexOf(fach.repo) >= 0 : fach.klassen.indexOf(p.kl) >= 0) && !P[k]) P[k] = { key: k, name: p.name, kl: p.kl, t: {} };
   });
   Object.values(P).forEach((p) => {
     const ps = Object.values(p.t).map((r) => (r.final === 'x' ? 0 : r.pct));
