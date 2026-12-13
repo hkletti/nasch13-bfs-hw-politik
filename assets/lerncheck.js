@@ -10,6 +10,10 @@
   const save = () => localStorage.setItem(KEY, JSON.stringify(st));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const GR = ['', 'sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenügend'];
+  /* Namensprüfung: assets/namen.js enthält nur 12-Bit-Fingerabdrücke der Namen aus den Klassenlisten (keine Namen). */
+  (function () { const sc = document.createElement('script'); sc.src = 'assets/namen.js?v=' + Math.floor(Date.now() / 36e5); document.head.appendChild(sc);
+    const lb = document.querySelector('label[for="name"]'); if (lb) lb.innerHTML = 'Vor- und Nachname <small style="font-weight:400">(genau wie in IServ, keine Spitznamen)</small>'; })();
+  const nameOk = (n) => !(window.NASCH_NAMEN && window.NASCH_NAMEN.length) || window.NASCH_NAMEN.indexOf(C.nameHash(n)) >= 0;
 
   function init() {
     if (st && st.code) return showDone();
@@ -20,6 +24,7 @@
   $('#start-btn').addEventListener('click', () => {
     const name = $('#name').value.trim(), klasse = $('#klasse').value.trim();
     if (C.normName(name).split(' ').length < 2) { $('#start-err').textContent = 'Bitte Vor- und Nachnamen eintragen.'; return; }
+    if (!nameOk(name)) { $('#start-err').textContent = 'Diesen Namen kenne ich nicht. Schreib deinen Vor- und Nachnamen genau wie in IServ (keine Spitznamen). Bist du neu in der Klasse? Dann sag Herrn Kletti Bescheid – er trägt dich ein.'; return; }
     if (!$('#rules').checked) { $('#start-err').textContent = 'Bitte bestätige die Regeln.'; return; }
     const rnd = new Uint32Array(1); crypto.getRandomValues(rnd);
     st = { name, klasse, seed: rnd[0] & 0xFFFFF, start: Date.now(), leaves: 0, answers: [], running: true };
