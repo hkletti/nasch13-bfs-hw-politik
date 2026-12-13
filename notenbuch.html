@@ -122,7 +122,7 @@ select.kl{border:1px solid var(--line);border-radius:10px;padding:.3rem .4rem;mi
   <div class="bar"><h2 id="f-title" style="margin:0"></h2>
     <div class="row no-print"><button class="btn sm" id="csv" type="button" title="Nur zum Ansehen, nicht fürs Notenprogramm">Übersicht speichern</button><button class="btn soft sm" id="copy" type="button">Kopieren</button><button class="btn sm" id="tl" type="button" style="background:#13996b">Datei fürs Notenprogramm</button><button class="btn soft sm" id="csvlong" type="button">CSV je Lerncheck</button><button class="btn soft sm" id="print" type="button">Drucken / PDF</button><button class="btn soft sm" id="roster" type="button">Namensliste einfügen</button></div></div>
   <div class="chips no-print" id="kl-chips"></div>
-  <div class="howto no-print"><b>So kommt es in dein Notenprogramm:</b><br>1. Einmal je Klasse: Im Notenprogramm „Als CSV exportieren“, hier „Namensliste einfügen“ → Datei laden. Dann stimmen alle Namen genau.<br>2. Klasse antippen → <b>„Datei fürs Notenprogramm“</b>.<br>3. Im Notenprogramm im selben Fach „Teilleistung importieren“ → diese Datei. Die Lernchecks zählen dann 50 %, deine Mitarbeit die anderen 50 %. <span class="muted">Ohne Import: Klausur „Lernchecks“ mit max. 100 Punkten anlegen und Ø % als Punkte eintippen.</span></div>
+  <div class="howto no-print"><b>So kommt es in dein Notenprogramm:</b><br>1. Einmal je Klasse: Im Notenprogramm „Als CSV exportieren“, hier „Namensliste einfügen“ → Datei laden. Dann stimmen alle Namen genau.<br>2. Klasse antippen → <b>„Datei fürs Notenprogramm“</b>.<br>3. Im Notenprogramm im selben Fach „Teilleistung importieren“ → <b>diese Datei</b> (FUERS-NOTENPROGRAMM-…, nicht dein eigener Export). Als Kürzel der anderen Lehrkraft steht dort „LC“ (Lerncheck). Die Lernchecks zählen dann 50 %, deine Mitarbeit die anderen 50 %. <span class="muted">Ohne Import: Klausur „Lernchecks“ mit max. 100 Punkten anlegen und Ø % als Punkte eintippen.</span></div>
   <div class="chips no-print" id="view-sw" style="margin-top:8px"><span style="align-self:center;font-weight:700;margin-right:4px">Zeigen:</span><button class="chip" data-view="note" type="button">Noten</button><button class="chip" data-view="pkt" type="button">Punkte</button></div>
   <div class="card">
     <div class="scroll"><table class="list" id="tab"></table></div>
@@ -438,7 +438,7 @@ function tlTable(kl) {
     const nn = p.nv.split(', ')[0], vn = p.nv.split(', ').slice(1).join(', ');
     const pc = p.avg == null ? '' : String(Math.floor(p.avg + 1e-9)), g = p.grade || '';
     // Lernchecks = schriftlicher Teil; Mitarbeit trägt die Lehrkraft im Notenprogramm selbst ein
-    return [kl, m.fach, m.lk, nn, vn, pc, g, '', '', pc, g, g, g, '', '', ''];
+    return [kl, m.fach, 'LC', nn, vn, pc, g, '', '', pc, g, g, g, '', '', ''];
   }));
 }
 function saveCsv(btn, data, name) {
