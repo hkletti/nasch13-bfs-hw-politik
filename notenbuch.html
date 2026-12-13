@@ -132,7 +132,7 @@ select.kl{border:1px solid var(--line);border-radius:10px;padding:.3rem .4rem;mi
 </section>
 
 <div class="foot no-print">
-  <div class="row"><button class="btn soft sm" id="backup" type="button">Sicherung speichern</button><label class="btn soft sm">Sicherung laden<input type="file" id="restore" accept=".json" hidden></label><button class="btn ghost sm" id="wipe" type="button">Alles löschen</button></div>
+  <div class="row"><button class="btn soft sm" id="backup" type="button">Sicherung speichern</button><label class="btn soft sm" title="Ersetzt alles auf diesem Gerät">Sicherung laden<input type="file" id="restore" accept=".json" hidden></label><label class="btn soft sm" title="Behält alles und fügt Neues aus der Datei hinzu (z. B. von einem zweiten Gerät oder einer Kollegin)">Sicherung dazuladen<input type="file" id="merge" accept=".json" hidden></label><button class="btn ghost sm" id="wipe" type="button">Alles löschen</button></div>
   <p>Alle Namen und Codes bleiben nur in diesem Browser. Nichts wird gesendet. Speichere ab und zu eine Sicherung. Die Seite enthält keine Lösungen.</p>
 </div>
 </div>
@@ -485,6 +485,26 @@ $('#backup').addEventListener('click', (e) => {
 $('#restore').addEventListener('change', (e) => {
   const f = e.target.files[0]; if (!f) return;
   f.text().then((t) => { try { const x = JSON.parse(t); if (!x.codes) throw 0; if (x.notenbuch && x.notenbuch !== GRP) { $('#msg').textContent = 'Das ist die Sicherung vom Notenbuch ' + x.notenbuch + '. Lade sie dort.'; return; } S = { codes: x.codes || {}, people: x.people || {}, talk: x.talk || {}, meta: x.meta || {} }; store(); render(); $('#msg').textContent = 'Sicherung geladen.'; } catch (err) { $('#msg').textContent = 'Das ist keine Sicherung.'; } });
+});
+/* Sicherung dazuladen: nichts geht verloren, Neues kommt dazu; bei Widerspruch gilt, was schon hier ist */
+function mergeIn(x) {
+  let nc = 0, np = 0;
+  Object.entries(x.codes || {}).forEach(([c, i]) => { const o = S.codes[c]; if (!o) { S.codes[c] = i; nc++; return; } if (!o.name && i.name) o.name = i.name; if (!o.who && i.who) o.who = i.who; });
+  Object.entries(x.people || {}).forEach(([k, p]) => {
+    const o = S.people[k]; if (!o) { S.people[k] = p; np++; return; }
+    Object.keys(p).forEach((f) => { if (o[f] == null || o[f] === '') o[f] = p[f]; });
+    if (p.roster) o.roster = true;
+    if (p.f) o.f = [...new Set((o.f || []).concat(p.f))];
+  });
+  Object.entries(x.talk || {}).forEach(([c, t]) => { if (!S.talk[c]) S.talk[c] = t; });
+  Object.entries(x.meta || {}).forEach(([k, m]) => { if (!S.meta[k]) S.meta[k] = m; });
+  return [nc, np];
+}
+$('#merge').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then((t) => { try { const x = JSON.parse(t); if (!x.codes) throw 0; if (x.notenbuch && x.notenbuch !== GRP) { $('#msg').textContent = 'Das ist die Sicherung vom Notenbuch ' + x.notenbuch + '. Lade sie dort.'; return; }
+    const [nc, np] = mergeIn(x); store(); render(); $('#msg').textContent = 'Zusammengeführt: ' + nc + ' neue Codes, ' + np + ' neue Namen. Alles andere war schon da.'; } catch (err) { $('#msg').textContent = 'Das ist keine Sicherung.'; } });
+  e.target.value = '';
 });
 $('#wipe').addEventListener('click', () => {
   $('#mbox').innerHTML = '<p><b>Wirklich alles löschen?</b></p><p>Alle eingelesenen Codes und Namen auf diesem Gerät werden entfernt. Speichere vorher eine Sicherung.</p><div class="row"><button class="btn soft sm" id="mclose">Abbrechen</button><button class="btn sm" style="background:var(--g6)" id="wipe-yes">Ja, löschen</button></div>';
