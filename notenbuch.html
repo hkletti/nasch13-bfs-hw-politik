@@ -111,7 +111,7 @@ select.kl{border:1px solid var(--line);border-radius:10px;padding:.3rem .4rem;mi
       <div class="msg" id="msg" role="status"></div>
     </div>
   </div>
-  <div class="bar"><h2 style="margin:0">Fächer</h2><button class="btn soft sm no-print" id="csvall" type="button">Alle Noten als CSV</button></div>
+  <div class="bar"><h2 style="margin:0">Fächer</h2><button class="btn soft sm no-print" id="csvall" type="button" title="Nur zum Ansehen, nicht fürs Notenprogramm">Übersicht aller Noten (CSV)</button></div>
   <div class="tiles" id="tiles"></div>
   <h2 id="talks-h">Offene Kurzvorträge</h2>
   <div class="card" id="talks"></div>
@@ -120,7 +120,7 @@ select.kl{border:1px solid var(--line);border-radius:10px;padding:.3rem .4rem;mi
 <section id="fach" hidden>
   <button class="btn soft sm back no-print" id="back" type="button">← Alle Fächer</button>
   <div class="bar"><h2 id="f-title" style="margin:0"></h2>
-    <div class="row no-print"><button class="btn sm" id="csv" type="button">Als Tabelle speichern</button><button class="btn soft sm" id="copy" type="button">Kopieren</button><button class="btn sm" id="tl" type="button" style="background:#13996b">Datei fürs Notenprogramm</button><button class="btn soft sm" id="csvlong" type="button">CSV je Lerncheck</button><button class="btn soft sm" id="print" type="button">Drucken / PDF</button><button class="btn soft sm" id="roster" type="button">Namensliste einfügen</button></div></div>
+    <div class="row no-print"><button class="btn sm" id="csv" type="button" title="Nur zum Ansehen, nicht fürs Notenprogramm">Übersicht speichern</button><button class="btn soft sm" id="copy" type="button">Kopieren</button><button class="btn sm" id="tl" type="button" style="background:#13996b">Datei fürs Notenprogramm</button><button class="btn soft sm" id="csvlong" type="button">CSV je Lerncheck</button><button class="btn soft sm" id="print" type="button">Drucken / PDF</button><button class="btn soft sm" id="roster" type="button">Namensliste einfügen</button></div></div>
   <div class="chips no-print" id="kl-chips"></div>
   <div class="howto no-print"><b>So kommt es in dein Notenprogramm:</b><br>1. Einmal je Klasse: Im Notenprogramm „Als CSV exportieren“, hier „Namensliste einfügen“ → Datei laden. Dann stimmen alle Namen genau.<br>2. Klasse antippen → <b>„Datei fürs Notenprogramm“</b>.<br>3. Im Notenprogramm im selben Fach „Teilleistung importieren“ → diese Datei. Die Lernchecks zählen dann 50 %, deine Mitarbeit die anderen 50 %. <span class="muted">Ohne Import: Klausur „Lernchecks“ mit max. 100 Punkten anlegen und Ø % als Punkte eintippen.</span></div>
   <div class="chips no-print" id="view-sw" style="margin-top:8px"><span style="align-self:center;font-weight:700;margin-right:4px">Zeigen:</span><button class="chip" data-view="note" type="button">Noten</button><button class="chip" data-view="pkt" type="button">Punkte</button></div>
@@ -145,6 +145,10 @@ select.kl{border:1px solid var(--line);border-radius:10px;padding:.3rem .4rem;mi
 const FAECHER = [{"repo": "nasch13-bfs-hw-englisch", "fach": "Englisch", "bg": "BFS-HW", "klassen": ["BF26HW-1"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["EJOB", "EWRK", "EBIZ", "ECOM", "ETRV", "EPRB", "EKIT"]}, {"repo": "nasch13-bes-englisch", "fach": "Englisch", "bg": "BES", "klassen": ["BES26-2"], "farbe": "#3563c9", "soft": "#e9effb", "tests": ["KFRI", "KMOV", "KTRV", "KPLC", "KAPP", "KJOB"]}, {"repo": "nasch13-bfs-hw-politik", "fach": "Politik", "bg": "BFS-HW", "klassen": ["BF26HW-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["PAUS", "PSCH", "PARB", "PLOH", "PSOZ", "PKAU", "PGRU"]}, {"repo": "nasch13-be-politik", "fach": "Politik", "bg": "BE", "klassen": ["BE26-2"], "farbe": "#c2570c", "soft": "#fbefe6", "tests": ["QWEG", "QRCH", "QGLD", "QVTR", "QVRS", "QMIT"]}];
 const TESTBASE = "/";
 const C = window.NaschCore, $ = (s) => document.querySelector(s), LS = "nasch13:notenbuch";
+/* sprechende Dateinamen: WOFÜR_Notenbuch_Fach_Klasse_Datum */
+const GRP = 'Notenbuch Englisch & Politik'.replace(/^Notenbuch /, '');
+const fn = (...parts) => parts.filter(Boolean).join('_').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss').replace(/\s*&\s*/g, '-').replace(/[^A-Za-z0-9_.\-]+/g, '-') ;
+const heute = () => new Date().toLocaleDateString('sv');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GR = ['', 'sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenügend'];
 let S = { codes: {}, people: {}, talk: {}, meta: {} };
@@ -378,7 +382,7 @@ $('#clip').addEventListener('click', () => {
 });
 $('#csv').addEventListener('click', (e) => {
   const csv = '﻿' + table().map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'noten-' + cur.repo.replace('nasch13-', '') + (klFilter ? '-' + klFilter : '') + '.csv'; a.click(); flash(e.target, 'Gespeichert ✓'); }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = fn('NUR-ANSEHEN Uebersicht-Noten', cur.fach + ' ' + cur.bg, klFilter, heute()) + '.csv'; a.click(); flash(e.target, 'Gespeichert ✓'); }
   catch (err) { flash(e.target, 'Bitte „Kopieren“ nutzen'); }
 });
 $('#copy').addEventListener('click', (e) => {
@@ -442,14 +446,14 @@ function saveCsv(btn, data, name) {
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click(); flash(btn, 'Gespeichert ✓'); }
   catch (err) { flash(btn, 'Bitte „Kopieren“ nutzen'); }
 }
-$('#csvall').addEventListener('click', (e) => { const keep = cur, kf = klFilter; let all = []; klFilter = ''; FAECHER.forEach((f, i) => { cur = f; const t = longTable(); all = all.concat(i ? t.slice(1) : t); }); cur = keep; klFilter = kf; saveCsv(e.target, all, 'noten-alle.csv'); });
+$('#csvall').addEventListener('click', (e) => { const keep = cur, kf = klFilter; let all = []; klFilter = ''; FAECHER.forEach((f, i) => { cur = f; const t = longTable(); all = all.concat(i ? t.slice(1) : t); }); cur = keep; klFilter = kf; saveCsv(e.target, all, fn('NUR-ANSEHEN Uebersicht-alle-Noten', GRP, heute()) + '.csv'); });
 $('#tl').addEventListener('click', (e) => {
   const kls = [...new Set(rows(cur).map((p) => p.kl).filter(Boolean))];
   const kl = klFilter || (kls.length === 1 ? kls[0] : '');
   if (!kl) { flash(e.target, 'Erst oben eine Klasse antippen'); return; }
-  saveCsv(e.target, tlTable(kl), 'Teilleistung_' + kl + '_' + cur.fach + '.csv');
+  saveCsv(e.target, tlTable(kl), fn('FUERS-NOTENPROGRAMM Teilleistung', cur.fach, kl, heute()) + '.csv');
 });
-$('#csvlong').addEventListener('click', (e) => saveCsv(e.target, longTable(), 'noten-einzeln-' + cur.repo.replace('nasch13-', '') + (klFilter ? '-' + klFilter : '') + '.csv'));
+$('#csvlong').addEventListener('click', (e) => saveCsv(e.target, longTable(), fn('NUR-ANSEHEN Noten-je-Lerncheck', cur.fach + ' ' + cur.bg, klFilter, heute()) + '.csv'));
 $('#roster').addEventListener('click', () => {
   const kls = cur.klassen;
   $('#mbox').innerHTML = '<h3 style="margin:.2rem 0">Namensliste einfügen</h3><p>Damit siehst du auch, wer noch nichts abgegeben hat, und die Namen passen genau zum Notenprogramm.</p><p><b>Am besten:</b> Im Notenprogramm bei der Klasse und dem Fach „Als CSV exportieren“ und die Datei hier laden. <label class="btn go sm" style="margin-top:4px">CSV aus dem Notenprogramm laden<input type="file" id="r-file" accept=".csv,text/csv" hidden></label></p><p class="muted" style="color:var(--muted)">Oder eine Namensliste einfügen, ein Name pro Zeile:</p>' +
@@ -475,12 +479,12 @@ $('#roster').addEventListener('click', () => {
 });
 $('#print').addEventListener('click', () => { try { window.print(); } catch (e) {} });
 $('#backup').addEventListener('click', (e) => {
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'notenbuch-sicherung-' + new Date().toLocaleDateString('sv') + '.json'; a.click(); flash(e.target, 'Gespeichert ✓'); }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Object.assign({ notenbuch: GRP }, S))], { type: 'application/json' })); a.download = fn('SICHERUNG Notenbuch', GRP, heute()) + '.json'; a.click(); flash(e.target, 'Gespeichert ✓'); }
   catch (err) { flash(e.target, 'Ging nicht'); }
 });
 $('#restore').addEventListener('change', (e) => {
   const f = e.target.files[0]; if (!f) return;
-  f.text().then((t) => { try { const x = JSON.parse(t); S = { codes: x.codes || {}, people: x.people || {}, talk: x.talk || {}, meta: x.meta || {} }; store(); render(); $('#msg').textContent = 'Sicherung geladen.'; } catch (err) { $('#msg').textContent = 'Das ist keine Sicherung.'; } });
+  f.text().then((t) => { try { const x = JSON.parse(t); if (!x.codes) throw 0; if (x.notenbuch && x.notenbuch !== GRP) { $('#msg').textContent = 'Das ist die Sicherung vom Notenbuch ' + x.notenbuch + '. Lade sie dort.'; return; } S = { codes: x.codes || {}, people: x.people || {}, talk: x.talk || {}, meta: x.meta || {} }; store(); render(); $('#msg').textContent = 'Sicherung geladen.'; } catch (err) { $('#msg').textContent = 'Das ist keine Sicherung.'; } });
 });
 $('#wipe').addEventListener('click', () => {
   $('#mbox').innerHTML = '<p><b>Wirklich alles löschen?</b></p><p>Alle eingelesenen Codes und Namen auf diesem Gerät werden entfernt. Speichere vorher eine Sicherung.</p><div class="row"><button class="btn soft sm" id="mclose">Abbrechen</button><button class="btn sm" style="background:var(--g6)" id="wipe-yes">Ja, löschen</button></div>';
