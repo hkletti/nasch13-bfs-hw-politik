@@ -208,17 +208,24 @@ function compute() {
     let d; try { d = C.readResult(TESTS, code); } catch (e) { return; }
     const T = d.test, ok = d.paper.map((p, i) => C.isCorrect(T, p, d.answers[i]));
     const pts = ok.filter(Boolean).length, pct = 100 * pts / ok.length;
-    let name = info.name || '';
+    const hand = info.who && S.people[info.who] ? S.people[info.who].name : '';
+    let name = hand || info.name || '';
     const known = Object.values(S.people).find((p) => C.nameHash(p.name) === d.nameHash);
+    let aehnlich = false;
     if (!name && known) name = known.name;
+    if (!name) { // anders geschrieben? (nur ein Vorname, nur ein Teil des Nachnamens): nur wenn genau eine Person passt
+      const fits = Object.values(S.people).filter((p) => p.roster && nameVariants(p).some((v) => C.nameHash(v) === d.nameHash));
+      if (fits.length === 1) { name = fits[0].name; aehnlich = true; }
+    }
     const flags = [];
     if (!name) flags.push('kein Name');
-    else if (C.nameHash(name) !== d.nameHash) flags.push('Name passt nicht zum Code');
+    else if (aehnlich) flags.push('Name anders geschrieben als in der Namensliste');
+    else if (!hand && C.nameHash(name) !== d.nameHash) flags.push('Name passt nicht zum Code');
     if (d.leaves) flags.push('Seite ' + d.leaves + '× verlassen');
     if (d.minutes < 3) flags.push('nur ' + d.minutes + ' Min.');
     const why = C.talkDraw(T, { seed: d.seed, leaves: d.leaves, minutes: d.minutes });
     const tp = why ? C.talkPick(T, d.seed, d.paper.map((p, i) => (ok[i] ? null : T.questions[p.qi].tk))) : null;
-    res.push({ code, T, d, ok, pts, pct, g: C.gradeOf(Math.floor(pct + 1e-9), T.noteKey), name: name || '(ohne Namen)', key: C.normName(name) || code, flags, why, tp, fach: FACH_OF[T.prefix] });
+    res.push({ code, T, d, ok, pts, pct, g: C.gradeOf(Math.floor(pct + 1e-9), T.noteKey), name: name || '(ohne Namen)', key: C.normName(name) || code, flags, why, tp, fach: FACH_OF[T.prefix], hand: !!hand });
   });
   res.forEach((r) => {
     let st = S.talk[r.code] || '';
@@ -228,6 +235,13 @@ function compute() {
     r.talk = st; r.final = st === 'nein' ? 'x' : r.g;
   });
   return res;
+}
+function nameVariants(p) {
+  const vw = String(p.vn || '').split(/[\s-]+/).filter(Boolean), nw = String(p.nn || '').split(/[\s-]+/).filter(Boolean);
+  if (!vw.length || !nw.length) return [];
+  const out = new Set();
+  [vw.join(' '), vw[0], ...vw].forEach((v) => [nw.join(' '), nw[0], nw[nw.length - 1]].forEach((n) => out.add(v + ' ' + n)));
+  return [...out];
 }
 function personKl(r, all) {
   const p = S.people[r.key];
@@ -315,10 +329,22 @@ function details(code) {
     '<p><b>' + r.pts + ' von ' + r.ok.length + '</b> richtig · ' + pctTxt(r.pct) + ' % · Note <b>' + r.g + '</b> (' + GR[r.g] + ')</p>' +
     '<p>Kurzvortrag: <b>' + tl + '</b>' + (r.tp ? '<br><small>' + esc(r.tp[0].t) + ' + ' + esc(r.tp[1].t) + '</small>' : '') + '</p>' +
     (r.flags.length ? '<p style="color:var(--g6)"><b>Auffällig:</b> ' + esc(r.flags.join(', ')) + '</p>' : '') +
+    whoBox(r) +
     '<div>' + r.d.paper.map((p, i) => '<div class="res"><span class="' + (r.ok[i] ? 'ok' : 'no') + '">' + (r.ok[i] ? '✓' : '✗') + '</span><span>' + esc(C.fillText(r.T.questions[p.qi].q, p.params)) + '</span></div>').join('') + '</div>' +
     (r.tp ? '<div class="row" style="margin-top:12px"><button class="btn sm" style="background:var(--g1)" data-t="ja" data-code="' + esc(r.code) + '">✓ Vortrag bestätigt</button><button class="btn soft sm" data-t="nein" data-code="' + esc(r.code) + '">✗ nicht bestätigt</button></div>' : '') +
     '<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-del="' + esc(r.code) + '">Diesen Code entfernen</button><button class="btn sm" id="mclose">Schließen</button></div>';
   $('#modal').classList.add('on');
+}
+/* Code von Hand einer Person aus der Namensliste zuordnen */
+function whoBox(r) {
+  const ppl = Object.entries(S.people).filter(([k, p]) => p.roster && (p.f ? p.f.indexOf(r.fach.repo) >= 0 : r.fach.klassen.indexOf(p.kl) >= 0))
+    .map(([k, p]) => [k, p.nn ? p.nn + ', ' + p.vn : nv(p.name), p.kl || '']).sort((a, b) => a[2].localeCompare(b[2]) || a[1].localeCompare(b[1], 'de'));
+  if (!ppl.length && !r.hand) return '';
+  const cur = (S.codes[r.code] || {}).who || '';
+  return '<div style="margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--soft,#f3f1fb)"><label for="who-sel"><b>Gehört zu:</b></label> ' +
+    '<select id="who-sel" data-code="' + esc(r.code) + '"><option value="">' + (r.hand ? '– Zuordnung aufheben –' : '– bitte wählen –') + '</option>' +
+    ppl.map(([k, n, kl]) => '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(n + (kl ? ' · ' + kl : '')) + '</option>').join('') + '</select>' +
+    '<br><small style="color:var(--muted)">' + (r.hand ? 'Von dir zugeordnet.' : 'Nur nötig, wenn hier der falsche oder kein Name steht. Den Code findest du in IServ mit Strg+F: ') + (r.hand ? '' : '<b>' + esc(r.code) + '</b>') + '</small></div>';
 }
 function closeModal() { $('#modal').classList.remove('on'); }
 
@@ -340,6 +366,7 @@ document.addEventListener('click', (e) => {
   if (t.id === 'mclose') closeModal();
 });
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'who-sel') { const c = e.target.dataset.code, info = S.codes[c] = S.codes[c] || {}; if (e.target.value) info.who = e.target.value; else delete info.who; store(); closeModal(); render(); return; }
   if (e.target.matches('select.kl')) { const k = e.target.dataset.p; S.people[k] = Object.assign(S.people[k] || {}, { kl: e.target.value }); store(); renderFach(); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
